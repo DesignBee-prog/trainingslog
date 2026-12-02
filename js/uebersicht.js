@@ -1,5 +1,5 @@
 import { istKlein, ampel } from './kennzahlen.js';
-import { figurSVG, waermeSVG } from './figur.js';
+import { figurSVG, waermeFigur } from './figur.js';
 
 // Kacheln und Balkendiagramm. Bekommt fertig berechnete Wochen
 // (wochenUebersicht) und zeichnet nur.
@@ -165,22 +165,11 @@ function zeichneWaerme(wochen, mapping, el) {
   const stufen = Object.fromEntries(muskeln.map((m) => [m, stufe(w.muskeln[m] ?? 0)]));
   const name = (m) => mapping.muskelgruppen[m].name;
 
-  const info = () => {
-    if (!aktiverMuskel) { el.info.innerHTML = '&nbsp;'; return; }
-    const n = w.muskeln[aktiverMuskel] ?? 0;
-    const vor = v ? ` · Vorwoche ${zahl(v.muskeln[aktiverMuskel] ?? 0)}` : '';
-    el.info.innerHTML = `<b>${name(aktiverMuskel)}</b>: ${zahl(n)} ${n === 1 ? 'Satz' : 'Sätze'}${vor}`;
-  };
-  const male = () => {
-    el.figur.innerHTML = waermeSVG(stufen, aktiverMuskel);
-    el.liste.querySelectorAll('[data-m]').forEach((r) => r.classList.toggle('aktiv', r.dataset.m === aktiverMuskel));
-    info();
-  };
-  const tippe = (e) => {
-    const t = e.target.closest('[data-m]');
-    if (!t) return;
-    aktiverMuskel = aktiverMuskel === t.dataset.m ? null : t.dataset.m;
-    male();
+  const info = (m) => {
+    if (!m) { el.info.innerHTML = '&nbsp;'; return; }
+    const n = w.muskeln[m] ?? 0;
+    const vor = v ? ` · Vorwoche ${zahl(v.muskeln[m] ?? 0)}` : '';
+    el.info.innerHTML = `<b>${name(m)}</b>: ${zahl(n)} ${n === 1 ? 'Satz' : 'Sätze'}${vor}`;
   };
 
   el.skala.innerHTML = STUFEN.map(([, text], i) => `<span><i class="s${i}"></i>${text}</span>`).join('') +
@@ -195,9 +184,17 @@ function zeichneWaerme(wochen, mapping, el) {
       `<span class="name">${name(m)}</span><span class="n">${zahl(n)}</span>${pfeil}</button>`;
   }).join('');
 
-  el.figur.onclick = tippe;
-  el.liste.onclick = tippe;
-  male();
+  // Figur einmal zeichnen; Antippen zoomt und leuchtet (Figur und Liste teilen die Auswahl)
+  const figur = waermeFigur(el.figur, stufen, (m) => {
+    aktiverMuskel = m;
+    el.liste.querySelectorAll('[data-m]').forEach((r) => r.classList.toggle('aktiv', r.dataset.m === m));
+    info(m);
+  });
+  el.liste.onclick = (e) => {
+    const t = e.target.closest('[data-m]');
+    if (t) figur.waehle(t.dataset.m);
+  };
+  if (aktiverMuskel) { const m = aktiverMuskel; aktiverMuskel = null; figur.waehle(m); } else info(null);
 }
 
 // ---------- Progressions-Ampel ----------

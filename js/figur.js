@@ -1,81 +1,123 @@
-// Schlichte Körperfigur (vorne/hinten) als SVG. Muskelgruppen-Schlüssel wie im Mapping.
-// figurSVG({ quadrizeps: 1, gesaess: 0.5 }) -> Hauptmuskel kräftig, Nebenmuskel hell.
+// Anatomische Figur (vorne/hinten) als SVG – ohne Haut, Muskelgruppen wie im Mapping.
+//   figurSVG(anteile)        Haupt-/Nebenmuskel einer Übung (statisch)
+//   waermeFigur(el, stufen)  Wärmebild mit Antippen: Zoom auf den Muskel, Leuchten
 
-// Eine Hälfte (linke Körperseite, Mitte x = 50); wird gespiegelt.
-// [Muskel oder null (neutral), SVG-Element]
-const VORNE_HALB = [
-  ['schulter_seitlich', '<ellipse cx="30.5" cy="40" rx="4.2" ry="6.8"/>'],
-  ['schulter_vorne', '<ellipse cx="37" cy="37.5" rx="5.6" ry="6"/>'],
-  ['brust', '<path d="M49 34.5 H41.5 Q36 37 37.2 45 Q41 51.5 49 50 Z"/>'],
-  ['bizeps', '<ellipse cx="30.8" cy="55" rx="4.3" ry="9.2"/>'],
-  ['unterarme', '<ellipse cx="28.8" cy="75" rx="3.7" ry="9.5"/>'],
-  [null, '<circle cx="27.8" cy="89" r="2.8"/>'],
-  ['quadrizeps', '<ellipse cx="43.2" cy="114" rx="6.6" ry="17.5"/>'],
-  [null, '<circle cx="43.4" cy="134.5" r="3.2"/>'],
-  ['waden', '<ellipse cx="43.6" cy="152" rx="4.3" ry="12.5"/>'],
-  [null, '<ellipse cx="43.6" cy="168.5" rx="4.2" ry="2.4"/>'],
-];
-const VORNE_MITTE = [
-  [null, '<ellipse cx="50" cy="13" rx="7.6" ry="9"/>'],
-  [null, '<rect x="46" y="21" width="8" height="7" rx="2.5"/>'],
-  ['trapez', '<path d="M43 30.5 Q50 26.5 57 30.5 L55 33 H45 Z"/>'],
-  ['bauch', '<rect x="42.5" y="53" width="15" height="30" rx="5.5"/>'],
-  [null, '<rect x="40" y="85.5" width="20" height="9" rx="4.5"/>'],
-];
+import { FIGUR, VIEWBOX } from './figur-daten.js';
 
-const HINTEN_HALB = [
-  ['schulter_hinten', '<ellipse cx="35.5" cy="38.5" rx="6" ry="6.2"/>'],
-  ['schulter_seitlich', '<ellipse cx="30" cy="41" rx="3.6" ry="6"/>'],
-  ['ruecken', '<path d="M48.6 44 Q43 41.5 40.6 42 Q37 51 41 63 Q45 68.5 48.6 70 Z"/>'],
-  ['trizeps', '<ellipse cx="30.8" cy="55" rx="4.3" ry="9.2"/>'],
-  ['unterarme', '<ellipse cx="28.8" cy="75" rx="3.7" ry="9.5"/>'],
-  [null, '<circle cx="27.8" cy="89" r="2.8"/>'],
-  ['gesaess', '<ellipse cx="44" cy="93" rx="6.8" ry="7.6"/>'],
-  ['beinbeuger', '<ellipse cx="43.4" cy="117.5" rx="6.2" ry="15"/>'],
-  [null, '<circle cx="43.4" cy="135" r="3.2"/>'],
-  ['waden', '<ellipse cx="43.6" cy="150.5" rx="5.4" ry="12"/>'],
-  [null, '<ellipse cx="43.6" cy="168.5" rx="4.2" ry="2.4"/>'],
-];
-const HINTEN_MITTE = [
-  [null, '<ellipse cx="50" cy="13" rx="7.6" ry="9"/>'],
-  [null, '<rect x="46" y="21" width="8" height="5" rx="2.5"/>'],
-  ['trapez', '<path d="M50 25 L39.5 33.5 Q45 37 50 46 Q55 37 60.5 33.5 Z"/>'],
-  ['ruecken', '<rect x="43" y="71" width="14" height="12" rx="4"/>'],
-];
+let zaehler = 0; // eindeutige IDs für clipPath/Filter, falls mehrere Figuren auf der Seite sind
 
-function anteilKlasse(anteile) {
-  return (muskel) => {
-    const a = anteile[muskel] ?? 0;
-    return a >= 1 ? 'haupt' : a > 0 ? 'neben' : '';
-  };
+function ansicht(name, klasse) {
+  const id = `f${++zaehler}`;
+  const [, , breite, hoehe] = VIEWBOX[name].split(' ').map(Number);
+  const clips = new Map();
+  const teile = FIGUR[name].map(({ m, p, clip }) => {
+    let cp = '';
+    if (clip) {
+      const key = clip.join('');
+      if (!clips.has(key)) {
+        const [richtung, x] = clip;
+        const rect = richtung === '<' ? `x="0" width="${x}"` : `x="${x}" width="${breite - x}"`;
+        clips.set(key, `<clipPath id="${id}c${clips.size}"><rect ${rect} y="0" height="${hoehe}"/></clipPath>`);
+      }
+      cp = ` clip-path="url(#${id}c${[...clips.keys()].indexOf(key)})"`;
+    }
+    if (!m) return `<polygon class="n" points="${p}"/>`;
+    const poly = `<polygon class="m ${klasse(m)}" data-m="${m}" points="${p}"${cp}/>`;
+    // Zugeschnittene Teile in eine Gruppe: Leuchten kommt dann nach dem Zuschnitt
+    return cp ? `<g>${poly}</g>` : poly;
+  }).join('');
+  // Leuchten in der eigenen Farbe: weichgezeichnete Kopie unter dem Muskel
+  const filter = `<filter id="${id}g" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="1.6" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+  return `<svg viewBox="${VIEWBOX[name]}" data-ansicht="${name}" data-glow="${id}g" role="img" aria-label="Körper ${name}">
+    <defs>${[...clips.values()].join('')}${filter}</defs>${teile}</svg>`;
 }
 
-function ansicht(halb, mitte, zusatz, titel) {
-  const klasse = (m) => (m ? `m ${zusatz(m)}`.trim() : 'n');
-  const teile = [];
-  for (const [m, form] of mitte) teile.push(`<g class="${klasse(m)}"${m ? ` data-m="${m}"` : ''}>${form}</g>`);
-  for (const [m, form] of halb) {
-    const k = klasse(m);
-    const dm = m ? ` data-m="${m}"` : '';
-    teile.push(`<g class="${k}"${dm}>${form}</g>`);
-    teile.push(`<g class="${k}"${dm} transform="translate(100 0) scale(-1 1)">${form}</g>`);
-  }
-  return `<svg viewBox="18 0 64 174" role="img" aria-label="${titel}">${teile.join('')}</svg>`;
-}
-
-function zweiAnsichten(zusatz, extraKlasse = '') {
-  return `<div class="figur ${extraKlasse}">
-    <figure>${ansicht(VORNE_HALB, VORNE_MITTE, zusatz, 'Körper vorne')}<figcaption>vorne</figcaption></figure>
-    <figure>${ansicht(HINTEN_HALB, HINTEN_MITTE, zusatz, 'Körper hinten')}<figcaption>hinten</figcaption></figure>
+function zweiAnsichten(klasse, extra = '') {
+  return `<div class="figur ${extra}">
+    <figure>${ansicht('vorne', klasse)}<figcaption>vorne</figcaption></figure>
+    <figure>${ansicht('hinten', klasse)}<figcaption>hinten</figcaption></figure>
   </div>`;
 }
 
 /** Haupt-/Nebenmuskeln einer Übung. */
 export function figurSVG(anteile = {}) {
-  return zweiAnsichten(anteilKlasse(anteile));
+  return zweiAnsichten((m) => {
+    const a = anteile[m] ?? 0;
+    return a >= 1 ? 'haupt' : a > 0 ? 'neben' : '';
+  });
 }
 
-/** Wärmebild: stufen = { muskel: 0..5 }, aktiv = angetippter Muskel. */
-export function waermeSVG(stufen, aktiv = null) {
-  return zweiAnsichten((m) => `s${stufen[m] ?? 0}${m === aktiv ? ' aktiv' : ''}`, 'gross');
+// ---------- Wärmebild mit Animation ----------
+
+const ruhig = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ease = (t) => 1 - Math.pow(1 - t, 3);
+
+function animiereViewBox(svg, ziel, dauer = 380) {
+  const start = svg.getAttribute('viewBox').split(' ').map(Number);
+  cancelAnimationFrame(svg._anim);
+  if (ruhig()) { svg.setAttribute('viewBox', ziel.join(' ')); return; }
+  const t0 = performance.now();
+  const schritt = (t) => {
+    const k = ease(Math.min(1, (t - t0) / dauer));
+    svg.setAttribute('viewBox', start.map((v, i) => v + (ziel[i] - v) * k).join(' '));
+    if (k < 1) svg._anim = requestAnimationFrame(schritt);
+  };
+  svg._anim = requestAnimationFrame(schritt);
+}
+
+/** Ausschnitt um alle Teile eines Muskels, im Seitenverhältnis der Ansicht. */
+function ausschnitt(svg, muskel) {
+  const voll = VIEWBOX[svg.dataset.ansicht].split(' ').map(Number);
+  let boxen = [...svg.querySelectorAll(`[data-m="${muskel}"]`)].map((t) => t.getBBox());
+  if (!boxen.length) return null;
+  const huelle = (bs) => bs.reduce((h, b) => [Math.min(h[0], b.x), Math.min(h[1], b.y),
+    Math.max(h[2], b.x + b.width), Math.max(h[3], b.y + b.height)], [Infinity, Infinity, -Infinity, -Infinity]);
+  // Paarige Muskeln weit außen (Schultern, Arme): auf eine Körperseite zoomen
+  if (huelle(boxen)[2] - huelle(boxen)[0] > voll[2] * 0.55) boxen = boxen.filter((b) => b.x + b.width / 2 < voll[2] / 2);
+  const [x0, y0, x1, y1] = huelle(boxen);
+  const verh = voll[2] / voll[3];
+  let w = Math.max(x1 - x0, 40) * 1.7, h = Math.max(y1 - y0, 40) * 1.7;
+  if (w / h > verh) h = w / verh; else w = h * verh;
+  if (w > voll[2]) { w = voll[2]; h = voll[3]; }
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  const x = Math.min(Math.max(cx - w / 2, 0), voll[2] - w);
+  const y = Math.min(Math.max(cy - h / 2, 0), voll[3] - h);
+  return [x, y, w, h];
+}
+
+/**
+ * Zeichnet das Wärmebild in `el` und gibt eine Steuerung zurück.
+ * stufen = { muskel: 0..5 }. Antippen: erster Tipp zoomt und leuchtet, zweiter zurück.
+ * beiAuswahl(muskel | null) wird nach jedem Wechsel aufgerufen.
+ */
+export function waermeFigur(el, stufen, beiAuswahl) {
+  el.innerHTML = zweiAnsichten((m) => `s${stufen[m] ?? 0}`, 'gross');
+  const svgs = [...el.querySelectorAll('svg')];
+  let aktiv = null;
+
+  function waehle(muskel) {
+    aktiv = aktiv === muskel ? null : muskel;
+    for (const svg of svgs) {
+      svg.querySelectorAll('.m').forEach((p) => {
+        const an = p.dataset.m === aktiv;
+        p.classList.toggle('aktiv', an);
+        const traeger = p.hasAttribute('clip-path') ? p.parentNode : p;
+        if (an) traeger.setAttribute('filter', `url(#${svg.dataset.glow})`); else traeger.removeAttribute('filter');
+      });
+      const ziel = aktiv ? ausschnitt(svg, aktiv) : null;
+      svg.closest('figure').classList.toggle('blass', !!aktiv && !ziel); // Muskel in dieser Ansicht nicht sichtbar
+      svg.closest('figure').classList.toggle('gezoomt', !!ziel);
+      animiereViewBox(svg, ziel ?? VIEWBOX[svg.dataset.ansicht].split(' ').map(Number));
+    }
+    beiAuswahl?.(aktiv);
+  }
+
+  el.onclick = (e) => {
+    const p = e.target.closest('[data-m]');
+    if (p) waehle(p.dataset.m);
+    else if (aktiv) waehle(aktiv); // Tipp daneben: zurück
+  };
+  return { waehle, get aktiv() { return aktiv; } };
 }

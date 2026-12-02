@@ -289,3 +289,19 @@ i.s3 { background: var(--h3); } i.s4 { background: var(--h4); } i.s5 { backgroun
 .bearbeiten-hinweis[hidden] { display: none; }
 .bearbeiten-hinweis button { margin-left: auto; }
 .vtag li span:last-child { white-space: nowrap; }
+
+/* ---------- Anatomische Figur: Animation ---------- */
+.figur .n { fill: var(--figur-neutral); }
+.figur .m { stroke: none; stroke-linejoin: round; transition: fill 0.25s, opacity 0.25s; }
+.figur.gross svg { width: 140px; }
+.figur figure { transition: opacity 0.3s; }
+.figur figure.blass { opacity: 0.35; }
+.figur.gross .m.aktiv { stroke: var(--text); stroke-width: 0.6; animation: puls 1.6s ease-in-out infinite; }
+.figur.gross:has(.aktiv) .m:not(.aktiv) { opacity: 0.55; }
+@keyframes puls { 0%, 100% { stroke-opacity: 0.25; } 50% { stroke-opacity: 0.9; } }
+@media (prefers-reduced-motion: reduce) { .figur.gross .m.aktiv { animation: none; stroke-opacity: 0.8; } }
+.figur figure.gezoomt svg {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent), linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+  mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent), linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
+}

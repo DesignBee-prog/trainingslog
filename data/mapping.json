@@ -63,10 +63,27 @@
     "erklaerung": "Ein Satz zählt nur für Muskeln mit Anteil >= mindestanteil. 1.0 = nur Hauptmuskel. Auf 0.5 setzen, damit Nebenmuskeln mitzählen."
   },
   "koerpergewicht_schluessel": [
-    "Gewicht",
     "KG",
     "Körpergewicht",
+    "Gewicht",
     "Kilo"
+  ],
+  "abschnitte": [
+    "Sırt",
+    "Rücken",
+    "Bizeps",
+    "Biceps",
+    "Göğüs",
+    "Brust",
+    "Bacak",
+    "Beine",
+    "Karın",
+    "Omuz",
+    "Schulter",
+    "Triceps",
+    "Trizeps",
+    "Omuz-Triceps",
+    "Schulter-Trizeps"
   ],
   "uebungen": {
     "squat": {
@@ -87,7 +104,9 @@
       "synonyme": [
         "Leg Extension einbeinig",
         "Beinstrecker 1-beinig",
-        "Beinstrecker single"
+        "Beinstrecker single",
+        "Beinstrecker sgl",
+        "Beinstrecker single leg"
       ],
       "einbeinig": true,
       "muskeln": {
@@ -132,20 +151,23 @@
       "synonyme": [
         "Calf Raise",
         "Calf Raises",
-        "Waden"
+        "Waden",
+        "CalfRaise"
       ],
       "muskeln": {
         "waden": 1.0
       }
     },
     "bauch": {
-      "name": "Bauch",
+      "name": "Bauchmaschine",
       "synonyme": [
         "Crunch",
         "Crunches",
         "Bauchmaschine",
         "Bauchpresse",
-        "Beinheben"
+        "Beinheben",
+        "Bauch Maschine",
+        "Bauch"
       ],
       "muskeln": {
         "bauch": 1.0
@@ -183,7 +205,9 @@
         "EZ Curl",
         "SZ-Curl",
         "SZ Curl",
-        "Curl"
+        "Curl",
+        "Biceps EZ Curl",
+        "Bizeps EZ Curl"
       ],
       "muskeln": {
         "bizeps": 1.0
@@ -227,7 +251,10 @@
       "synonyme": [
         "Lateral Raise",
         "Lateral Raises",
-        "Seitenheben"
+        "Seitenheben",
+        "Lateral raise cable",
+        "Lateral Raise Kabel",
+        "Seitheben Kabel"
       ],
       "muskeln": {
         "schulter_seitlich": 1.0
@@ -250,7 +277,8 @@
       "synonyme": [
         "Shoulder Press",
         "Schulterdrücken",
-        "Military Press"
+        "Military Press",
+        "Omuz Press"
       ],
       "muskeln": {
         "schulter_vorne": 1.0,
@@ -263,21 +291,24 @@
       "synonyme": [
         "Pushdowns",
         "Trizepsdrücken",
-        "Trizeps Pushdown"
+        "Trizeps Pushdown",
+        "Push-Downs"
       ],
       "muskeln": {
         "trizeps": 1.0
       }
     },
     "overhead_trizeps": {
-      "name": "Trizepsstrecken über Kopf (Kabel)",
+      "name": "Trizepsstrecken über Kopf einarmig (Kabel)",
       "synonyme": [
+        "One hand overhead",
         "Overhead",
         "Overhead Kabel",
         "Overhead Extension",
         "Trizepsstrecken über Kopf",
         "Trizepsstrecken"
       ],
+      "einarmig": true,
       "muskeln": {
         "trizeps": 1.0
       }

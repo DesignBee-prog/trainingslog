@@ -47,7 +47,7 @@ function bestesE1rm(u) {
  * Diagramme brauchen.
  *   start          Montag der Woche
  *   saetze         alle Sätze der Woche
- *   tonnage        kg × Wdh., einbeinig doppelt, ohne Gewicht = 0
+ *   tonnage        kg × Wdh., einbeinig/einarmig doppelt, ohne Gewicht = 0
  *   koerpergewicht letzter Wert der Woche oder null
  *   rekorde        [{ id, e1rm, vorher, datum }] – nur wenn die Übung
  *                  schon früher vorkam und das alte Bestes übertroffen ist
@@ -65,7 +65,8 @@ export function wochenUebersicht(tage, mapping) {
     w.tage.push(t);
     if (t.koerpergewicht != null) w.koerpergewicht = t.koerpergewicht;
     for (const u of t.uebungen) {
-      const faktor = mapping.uebungen[u.id]?.einbeinig ? 2 : 1;
+      const ex = mapping.uebungen[u.id];
+      const faktor = ex?.einbeinig || ex?.einarmig ? 2 : 1; // einseitig: beide Seiten
       w.saetze += u.wdh.length;
       if (u.gewicht != null) w.tonnage += faktor * u.gewicht * u.wdh.reduce((a, b) => a + b, 0);
     }

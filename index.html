@@ -19,31 +19,48 @@
 
     <details class="karte anleitung">
       <summary>So geht's</summary>
+      <p><b>Sonntag – neue Woche vorbereiten</b></p>
       <ol>
-        <li><b>Sonntags</b> die Woche aus den Notizen kopieren und unten einfügen.</li>
-        <li><b>Vorschau prüfen.</b> Rot heißt: nicht verstanden, korrigieren. Gelb heißt: verstanden, aber prüfen.</li>
-        <li><b>Speichern.</b> Das Feld wird leer, die Woche steht jetzt in der Übersicht.</li>
-        <li><b>Sichern</b> → „In Dateien sichern“ → iCloud Drive.</li>
+        <li>„Vorlage“ tippen. Die Woche ab Montag wird kopiert: richtige Daten, deine Übungen, Gewichte von letzter Woche, Wiederholungen leer.</li>
+        <li>In Apple Notizen eine neue Notiz anlegen und einfügen.</li>
       </ol>
-      <p>Alle gespeicherten Wochen bleiben in der App und sammeln sich an. Die Woche ergibt sich aus dem Datum im Tageskopf, nicht aus dem Speichertag.</p>
-      <p><b>Fehler korrigieren:</b> Den Tag mit demselben Datum noch einmal eingeben und speichern. Er ersetzt den alten.</p>
+      <p><b>Unter der Woche</b> im Studio nur in Notizen arbeiten: Wiederholungen in die Klammern, Gewicht anpassen, wenn es sich ändert.</p>
+      <p><b>Sonntag – Woche eintragen</b></p>
+      <ol>
+        <li>Die ganze Notiz kopieren und unten einfügen.</li>
+        <li>Vorschau prüfen. <b>Rot</b>: nicht verstanden, korrigieren. <b>Gelb</b>: verstanden, aber prüfen. <b>Grau</b>: leer, wird nicht gespeichert (z. B. Hammer-Curl, wenn du Spider-Curl gemacht hast).</li>
+        <li>Speichern, dann unten „Sichern“ → „In Dateien sichern“ → iCloud Drive.</li>
+        <li>Danach gleich die Vorlage für die nächste Woche holen.</li>
+      </ol>
+      <p>Alle gespeicherten Wochen bleiben in der App. Die Woche ergibt sich aus dem Datum im Tageskopf. Einen Tag mit demselben Datum noch einmal speichern ersetzt ihn – so korrigierst du Fehler.</p>
       <p><b>Daten weg</b> (neues iPhone, App gelöscht): „Importieren“ und die letzte Sicherung wählen.</p>
-      <p><b>Format:</b></p>
-      <pre>## 2026-11-30 BACAK
+      <p><b>Format</b></p>
+      <pre>PAZARTESİ 30.11.2026 – BACAK KARIN
 KG 78,5
-Squat 70 9,8,6
-Bauch 15,15</pre>
-      <p>Pro Übung: Name, Gewicht, Wiederholungen mit Komma. Ohne Gewicht = Körpergewicht. <code>3x10</code> geht auch.</p>
+Squat 70kg (9,8,6)
+*HammerCurl 12.5kg (,)</pre>
+      <p>Tageskopf mit Datum. Übung, Gewicht, Wiederholungen in Klammern. Leere Klammer = nicht gemacht. Zwischenüberschriften wie „Sırt“ oder „Bizeps“ werden erkannt.</p>
     </details>
 
     <section class="karte">
       <div class="kopfzeile">
         <h2>Woche eintragen</h2>
-        <button type="button" id="beispiel" class="klein">Beispiel</button>
+        <div class="knoepfe">
+          <button type="button" id="beispiel" class="klein">Beispiel</button>
+          <button type="button" id="vorlage-knopf" class="klein">Vorlage</button>
+        </div>
+      </div>
+      <div id="vorlage-bereich" class="vorlage" hidden>
+        <div class="kopfzeile">
+          <h3 id="vorlage-titel"></h3>
+          <button type="button" id="vorlage-kopieren" class="klein">Kopieren</button>
+        </div>
+        <textarea id="vorlage-text" readonly autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+        <p id="vorlage-meldung" class="meldung"></p>
       </div>
       <textarea id="eingabe" rows="12"
         autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"
-        placeholder="## 2026-11-30 BACAK&#10;Squat 70 9,8,6&#10;Beinbeuger 20 12,12&#10;KG 78,5"></textarea>
+        placeholder="PAZARTESİ 30.11.2026 – BACAK KARIN&#10;KG 78,5&#10;Squat 70kg (9,8,6)&#10;Beinbeuger 45kg (12,12)"></textarea>
 
       <div id="zusammenfassung" class="zusammenfassung" aria-live="polite"></div>
       <div id="vorschau" class="vorschau"></div>
@@ -78,6 +95,7 @@ Bauch 15,15</pre>
       </div>
       <input type="file" id="datei" accept="application/json,.json" hidden>
       <p id="bestand" class="leise"></p>
+      <button type="button" id="loeschen" class="klein gefahr">Alle Daten löschen</button>
     </section>
   </main>
 

@@ -1,20 +1,21 @@
 // Parser für das Notizen-Format. Reine Funktionen, kein DOM –
 // läuft im Browser und in Node (Tests).
 //
-//   ## 2026-11-30 BACAK
-//   Squat 70 9,8,6
-//   Beinstrecker einbeinig 32 9,8
-//   Bauch 15,15            (ohne Gewicht = Körpergewicht)
-//   Wadenheben 40 3x15     (3x15 = 15,15,15)
-//   Gewicht 78,5           (Körpergewicht)
+//   PAZARTESİ 30.11.2026 – BACAK KARIN     Tageskopf: [Wochentag] Datum [– Titel]
+//   KG 78,5                                Körpergewicht
+//   Sırt                                   Zwischenüberschrift (aus dem Mapping)
+//   Squat 70kg (9,8,6)                     Übung: Name Gewicht (Wdh.)
+//   *HammerCurl 12.5kg (,)                 * = Alternative; leere Klammer = nicht ausgefüllt
+//
+// Das ältere Format geht weiter:  ## 2026-11-30 BACAK / Squat 70 9,8,6 / 3x10
 
-const WOCHENTAGE = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+export const WOCHENTAGE_KURZ = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+export const WOCHENTAGE_TR = ['PAZAR', 'PAZARTESİ', 'SALI', 'ÇARŞAMBA', 'PERŞEMBE', 'CUMA', 'CUMARTESİ'];
 
-// Grenzen für gelbe Warnungen (Plausibilität, kein Fehler)
 const MAX_WDH = 30;
 const MAX_GEWICHT = 300;
 
-/** Schreibweise vereinheitlichen: "EZ-Curl" == "ez curl" == "ezcurl". */
+/** Schreibweise vereinheitlichen: "EZ-Curl" == "ez curl", "Sırt" == "sirt". */
 export function normKey(s) {
   return s
     .toLowerCase()
@@ -24,6 +25,14 @@ export function normKey(s) {
     .replace(/[^a-z0-9]/g, '');
 }
 
+// Wochentagsnamen (türkisch, deutsch) -> getUTCDay()
+const WOCHENTAG_NR = new Map([
+  ...WOCHENTAGE_TR.map((n, i) => [normKey(n), i]),
+  ...['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'].map((n, i) => [normKey(n), i]),
+  ...WOCHENTAGE_KURZ.map((n, i) => [normKey(n), i]),
+]);
+const istLangerWochentag = (wort) => wort.length > 2 && WOCHENTAG_NR.has(normKey(wort));
+
 /** Baut aus der Mapping-Datei ein Nachschlage-Verzeichnis. */
 export function buildIndex(mapping) {
   const index = new Map();
@@ -31,14 +40,18 @@ export function buildIndex(mapping) {
   for (const [id, ex] of Object.entries(mapping.uebungen)) {
     for (const alias of [id, ex.name, ...(ex.synonyme || [])]) {
       const k = normKey(alias);
-      if (index.has(k) && index.get(k) !== id) {
-        konflikte.push(`"${alias}" gehört zu ${index.get(k)} und ${id}`);
-      }
+      if (index.has(k) && index.get(k) !== id) konflikte.push(`"${alias}" gehört zu ${index.get(k)} und ${id}`);
       index.set(k, id);
     }
   }
+  const abschnitte = new Set();
+  for (const a of mapping.abschnitte || []) {
+    const k = normKey(a);
+    if (index.has(k)) konflikte.push(`Abschnitt "${a}" ist auch eine Übung (${index.get(k)})`);
+    abschnitte.add(k);
+  }
   const bwKeys = new Set((mapping.koerpergewicht_schluessel || []).map(normKey));
-  return { index, bwKeys, konflikte };
+  return { index, abschnitte, bwKeys, konflikte };
 }
 
 function parseZahl(tok) {
@@ -47,7 +60,7 @@ function parseZahl(tok) {
 }
 
 function parseWdh(tok) {
-  let m = /^(\d+)x(\d+)$/i.exec(tok);
+  const m = /^(\d+)x(\d+)$/i.exec(tok);
   if (m) return Array(Number(m[1])).fill(Number(m[2]));
   if (/^\d+(?:[,/;]\d+)*$/.test(tok)) return tok.split(/[,/;]/).map(Number);
   return null;
@@ -64,104 +77,174 @@ function parseDatum(s) {
   }
   const dt = new Date(Date.UTC(y, mo - 1, d));
   if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return null;
-  return { iso: dt.toISOString().slice(0, 10), wochentag: WOCHENTAGE[dt.getUTCDay()] };
+  return { iso: dt.toISOString().slice(0, 10), tagNr: dt.getUTCDay() };
+}
+
+// [#] [Wochentag] Datum [– Titel]
+const KOPF_RE = /^(#+\s*)?(?:([\p{L}]+)\.?,?\s+)?(\d{4}-\d{1,2}-\d{1,2}|\d{1,2}\.\d{1,2}\.\d{4})(?=\s|$|[–—:-])\s*[–—:-]*\s*(.*)$/u;
+
+/**
+ * Zerlegt eine Übungszeile in Name, Gewicht, Wiederholungen.
+ * slots = geplante Sätze (auch leere), wdh = ausgefüllte Wiederholungen.
+ * wdh === null heißt: gar keine Wiederholungsangabe gefunden.
+ */
+function zerlegeUebung(zeile) {
+  let rest = zeile;
+  const stern = /^\*/.test(rest);
+  rest = rest.replace(/^\*\s*/, '');
+
+  let wdh = null;
+  let slots = 0;
+  const klammer = /\(([\d\s,/;]*)\)\s*$/.exec(rest);
+  if (klammer) {
+    const teile = klammer[1].split(/[,/;]/).map((s) => s.trim());
+    slots = teile.length;
+    wdh = teile.filter(Boolean).map(Number);
+    rest = rest.slice(0, klammer.index).trim();
+  }
+
+  // ", " zusammenziehen: "9, 8, 6" -> "9,8,6"
+  let toks = rest.replace(/\s*,\s*/g, ',').split(/\s+/).filter(Boolean);
+  if (wdh === null && toks.length >= 2) {
+    const w = parseWdh(toks.at(-1));
+    if (w) { wdh = w; slots = w.length; toks = toks.slice(0, -1); }
+  }
+
+  let gewicht = null;
+  if (toks.length >= 3 && /^kg$/i.test(toks.at(-1)) && parseZahl(toks.at(-2)) !== null) toks = toks.slice(0, -1);
+  if (toks.length >= 2) {
+    const g = parseZahl(toks.at(-1));
+    if (g !== null) { gewicht = g; toks = toks.slice(0, -1); }
+  }
+  return { stern, name: toks.join(' '), gewicht, wdh, slots };
 }
 
 /**
  * Parst den ganzen Text.
- * Rückgabe:
- *   zeilen: jede Eingabezeile mit Typ und Status (für die Vorschau)
- *   tage:   sauberes Ergebnis zum Speichern (nur erkannte Zeilen)
- *   fehlerAnzahl, warnAnzahl
+ * zeilen: jede Eingabezeile mit Typ und Status (für die Vorschau). Typen:
+ *   leer, kopf, abschnitt, gewicht, uebung, offen (nicht ausgefüllt)
+ * tage:   sauberes Ergebnis zum Speichern (nur Tage mit Inhalt)
  */
 export function parse(text, mapping, idx = buildIndex(mapping)) {
   const zeilen = [];
-  const tage = [];
+  const alleTage = [];
   let tag = null;
 
   text.split(/\r?\n/).forEach((raw, i) => {
-    const nr = i + 1;
     const zeile = raw.trim();
-    const out = { nr, raw, typ: 'leer', fehler: null, warnungen: [] };
+    const out = { nr: i + 1, raw, typ: 'leer', fehler: null, warnungen: [] };
     zeilen.push(out);
     if (!zeile) return;
 
-    // Tageskopf
-    const kopf = /^#+\s*(\S+)\s*(.*)$/.exec(zeile);
-    if (kopf) {
-      const datum = parseDatum(kopf[1]);
+    // ---- Tageskopf
+    const kopf = KOPF_RE.exec(zeile);
+    if (kopf && (kopf[1] || !kopf[2] || WOCHENTAG_NR.has(normKey(kopf[2])))) {
       out.typ = 'kopf';
+      const datum = parseDatum(kopf[3]);
       if (!datum) {
-        out.fehler = `"${kopf[1]}" ist kein gültiges Datum (JJJJ-MM-TT oder TT.MM.JJJJ)`;
-        tag = null; // folgende Zeilen gehören zu keinem Tag
+        out.fehler = `"${kopf[3]}" ist kein gültiges Datum`;
+        tag = null;
         return;
       }
-      Object.assign(out, { datum: datum.iso, wochentag: datum.wochentag, label: kopf[2] });
-      if (tage.some(t => t.datum === datum.iso)) out.warnungen.push('Dieses Datum steht doppelt im Text');
-      tag = { datum: datum.iso, label: kopf[2], uebungen: [], koerpergewicht: null, rohZeilen: [raw] };
-      tage.push(tag);
+      const label = kopf[4].trim();
+      Object.assign(out, { datum: datum.iso, wochentag: WOCHENTAGE_KURZ[datum.tagNr], label });
+      if (kopf[2] && WOCHENTAG_NR.get(normKey(kopf[2])) !== datum.tagNr) {
+        out.warnungen.push(`${kopf[2]} passt nicht zum Datum – der ${kopf[3]} ist ein ${WOCHENTAGE_KURZ[datum.tagNr]}`);
+      }
+      if (alleTage.some((t) => t.datum === datum.iso)) out.warnungen.push('Dieses Datum steht doppelt im Text');
+      tag = { datum: datum.iso, label, uebungen: [], koerpergewicht: null, rohZeilen: [raw] };
+      alleTage.push(tag);
+      return;
+    }
+    if (/^#/.test(zeile)) {
+      out.typ = 'kopf';
+      out.fehler = 'Tageskopf ohne gültiges Datum';
+      tag = null;
+      return;
+    }
+    const erstesWort = zeile.split(/[\s–—-]/)[0];
+    if (istLangerWochentag(erstesWort) && !/\d/.test(zeile)) {
+      out.typ = 'kopf';
+      out.fehler = 'Tageskopf ohne Datum – z. B. "PAZARTESİ 07.12.2026 – BACAK"';
+      tag = null;
       return;
     }
 
     if (tag) tag.rohZeilen.push(raw);
+    const vorDatum = 'Steht vor dem ersten Datum';
 
-    // ", " und " ," zusammenziehen: "9, 8, 6" -> "9,8,6"
-    const toks = zeile.replace(/\s*,\s*/g, ',').split(/\s+/);
+    // ---- Körpergewicht: "KG 78,5", "KG", "KG ()"
+    const bwToks = zeile.replace(/[()]/g, ' ').trim().split(/\s+/);
+    if (idx.bwKeys.has(normKey(bwToks[0])) && bwToks.length <= 3) {
+      const wert = bwToks.slice(1).join('').replace(/kg$/i, '');
+      if (!wert) { out.typ = 'offen'; out.kgZeile = true; return; }
+      const kg = parseZahl(wert);
+      if (kg !== null) {
+        out.typ = 'gewicht';
+        out.kg = kg;
+        if (kg < 30 || kg > 250) out.warnungen.push(`${kg} kg Körpergewicht – Tippfehler?`);
+        if (!tag) { out.fehler = vorDatum; return; }
+        if (tag.koerpergewicht !== null) out.warnungen.push('Zweites Körpergewicht an diesem Tag, das letzte zählt');
+        tag.koerpergewicht = kg;
+        return;
+      }
+    }
 
-    // Körpergewicht: "Gewicht 78,5"
-    if (toks.length >= 2 && idx.bwKeys.has(normKey(toks.slice(0, -1).join(' ')))) {
-      const kg = parseZahl(toks.at(-1));
-      out.typ = 'gewicht';
-      if (kg === null) { out.fehler = `"${toks.at(-1)}" ist keine Zahl`; return; }
-      out.kg = kg;
-      if (kg < 30 || kg > 250) out.warnungen.push(`${kg} kg Körpergewicht – Tippfehler?`);
-      if (!tag) { out.fehler = 'Steht vor dem ersten Datum (## JJJJ-MM-TT)'; return; }
-      if (tag.koerpergewicht !== null) out.warnungen.push('Zweites Körpergewicht an diesem Tag, das letzte zählt');
-      tag.koerpergewicht = kg;
+    // ---- Übung, nicht ausgefüllte Übung oder Zwischenüberschrift
+    const u = zerlegeUebung(zeile);
+    const id = idx.index.get(normKey(u.name));
+    Object.assign(out, u);
+
+    if (!id) {
+      const ohneKlammer = normKey(zeile.replace(/\(.*?\)/g, ''));
+      if (u.wdh === null && u.gewicht === null && idx.abschnitte.has(ohneKlammer)) {
+        out.typ = 'abschnitt';
+        return;
+      }
+      out.typ = 'uebung';
+      out.fehler = u.wdh === null && u.gewicht === null
+        ? `"${u.name}" ist weder Übung noch Zwischenüberschrift im Mapping`
+        : `Übung "${u.name}" steht nicht im Mapping`;
       return;
     }
 
-    // Übung: Name [Gewicht] Wiederholungen
-    out.typ = 'uebung';
-    const wdh = toks.length >= 2 ? parseWdh(toks.at(-1)) : null;
-    if (!wdh) {
-      out.fehler = 'Keine Wiederholungen am Zeilenende (z. B. 9,8,6 oder 3x10)';
-      return;
-    }
-    let gewicht = null;
-    let nameToks = toks.slice(0, -1);
-    // "Squat 70 kg 9,8" -> einzelnes "kg" vor den Wdh. ignorieren
-    if (nameToks.length >= 3 && /^kg$/i.test(nameToks.at(-1))) nameToks = nameToks.slice(0, -1);
-    if (nameToks.length >= 2) {
-      const g = parseZahl(nameToks.at(-1));
-      if (g !== null) { gewicht = g; nameToks = nameToks.slice(0, -1); }
-    }
-    const name = nameToks.join(' ');
-    Object.assign(out, { name, gewicht, wdh });
-
-    const id = idx.index.get(normKey(name));
-    if (!id) { out.fehler = `Übung "${name}" steht nicht im Mapping`; return; }
     const ex = mapping.uebungen[id];
-    Object.assign(out, { id, kanon: ex.name, einbeinig: !!ex.einbeinig, muskeln: ex.muskeln });
+    const einseitig = ex.einbeinig ? 'einbeinig' : ex.einarmig ? 'einarmig' : null;
+    Object.assign(out, { id, kanon: ex.name, einseitig, muskeln: ex.muskeln });
 
-    if (gewicht === null && wdh.length === 1) out.warnungen.push(`Nur eine Zahl: gelesen als 1 Satz mit ${wdh[0]} Wdh. ohne Gewicht`);
-    if (wdh.some(w => w === 0)) out.warnungen.push('Ein Satz mit 0 Wiederholungen');
-    if (wdh.some(w => w > MAX_WDH)) out.warnungen.push(`Mehr als ${MAX_WDH} Wiederholungen – Gewicht und Wdh. vertauscht?`);
-    if (gewicht !== null && gewicht > MAX_GEWICHT) out.warnungen.push(`${gewicht} kg – Tippfehler?`);
+    if (!u.wdh || u.wdh.length === 0) {
+      out.typ = 'offen';
+      return;
+    }
+    out.typ = 'uebung';
 
-    if (!tag) { out.fehler = 'Steht vor dem ersten Datum (## JJJJ-MM-TT)'; return; }
-    tag.uebungen.push({ id, gewicht, wdh });
+    if (u.slots > u.wdh.length) out.warnungen.push(`${u.slots - u.wdh.length} von ${u.slots} Sätzen leer`);
+    if (u.gewicht === null && !ex.ohne_gewicht) {
+      out.warnungen.push(u.wdh.length === 1
+        ? `Nur eine Zahl: gelesen als 1 Satz mit ${u.wdh[0]} Wdh. ohne Gewicht`
+        : 'Kein Gewicht angegeben');
+    }
+    if (u.wdh.some((w) => w === 0)) out.warnungen.push('Ein Satz mit 0 Wiederholungen');
+    if (u.wdh.some((w) => w > MAX_WDH)) out.warnungen.push(`Mehr als ${MAX_WDH} Wiederholungen – Gewicht und Wdh. vertauscht?`);
+    if (u.gewicht !== null && u.gewicht > MAX_GEWICHT) out.warnungen.push(`${u.gewicht} kg – Tippfehler?`);
+
+    if (!tag) { out.fehler = vorDatum; return; }
+    tag.uebungen.push({ id, gewicht: u.gewicht, wdh: u.wdh });
   });
 
-  for (const t of tage) {
+  for (const t of alleTage) {
     t.roh = t.rohZeilen.join('\n').trimEnd();
     delete t.rohZeilen;
   }
+  // Pausentage und Tage ohne ausgefüllte Übung werden nicht gespeichert
+  const tage = alleTage.filter((t) => t.uebungen.length || t.koerpergewicht !== null);
 
   return {
     zeilen,
     tage,
-    fehlerAnzahl: zeilen.filter(z => z.fehler).length,
-    warnAnzahl: zeilen.filter(z => z.warnungen.length).length,
+    alleTage, // auch leere Tage – für den Aufbau der Vorlage
+    fehlerAnzahl: zeilen.filter((z) => z.fehler).length,
+    warnAnzahl: zeilen.filter((z) => z.warnungen.length).length,
+    offenAnzahl: zeilen.filter((z) => z.typ === 'offen').length,
   };
 }

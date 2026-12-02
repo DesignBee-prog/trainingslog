@@ -1,6 +1,7 @@
 import { parse, buildIndex } from './parser.js';
 import { wochenUebersicht } from './kennzahlen.js';
 import { zeichneUebersicht } from './uebersicht.js';
+import { vorlage, vorlagenMontag, merkeAufbau } from './vorlage.js';
 
 const SPEICHER_KEY = 'trainingslog.daten.v1';
 const ENTWURF_KEY = 'trainingslog.entwurf';
@@ -9,6 +10,9 @@ const $ = (id) => document.getElementById(id);
 const el = {
   eingabe: $('eingabe'), vorschau: $('vorschau'), zusammenfassung: $('zusammenfassung'),
   speichern: $('speichern'), meldung: $('meldung'), beispiel: $('beispiel'),
+  vorlageKnopf: $('vorlage-knopf'), vorlageBereich: $('vorlage-bereich'), vorlageTitel: $('vorlage-titel'),
+  vorlageText: $('vorlage-text'), vorlageKopieren: $('vorlage-kopieren'), vorlageMeldung: $('vorlage-meldung'),
+  loeschen: $('loeschen'),
   uebersicht: {
     bereich: $('uebersicht'), wochentitel: $('wochentitel'), kacheln: $('kacheln'),
     legende: $('satz-legende'), rahmen: $('satz-rahmen'), canvas: $('satz-diagramm'), tabelle: $('satz-tabelle'),
@@ -28,7 +32,9 @@ async function ladeJson(pfad) {
 
 function ladeDaten() {
   const lokal = localStorage.getItem(SPEICHER_KEY);
-  return lokal ? JSON.parse(lokal) : { version: 1, tage: [] };
+  const d = lokal ? JSON.parse(lokal) : { version: 1, tage: [] };
+  d.vorlagen ??= {};
+  return d;
 }
 
 function sichern() {
@@ -71,9 +77,17 @@ function zeile(z) {
     mitte = 'Körpergewicht';
     rechts = `${fmt(z.kg)} kg`;
   } else if (z.typ === 'uebung' && z.id) {
-    mitte = esc(z.kanon) + (z.einbeinig ? '<span class="marke">einbeinig</span>' : '');
-    rechts = `${z.gewicht === null ? 'KG' : fmt(z.gewicht) + ' kg'} × ${z.wdh.join(', ')}`;
+    mitte = esc(z.kanon) + (z.einseitig ? `<span class="marke">${z.einseitig}</span>` : '');
+    rechts = `${z.gewicht === null ? 'ohne Gewicht' : fmt(z.gewicht) + ' kg'} × ${z.wdh.join(', ')}`;
     info = muskelText(z.muskeln);
+  } else if (z.typ === 'offen') {
+    div.classList.add('offen');
+    mitte = z.kgZeile ? 'Körpergewicht' : esc(z.kanon);
+    rechts = z.gewicht != null ? `${fmt(z.gewicht)} kg` : '';
+    info = 'nicht ausgefüllt – wird nicht gespeichert';
+  } else if (z.typ === 'abschnitt') {
+    div.classList.add('abschnitt');
+    mitte = esc(z.raw.trim());
   } else {
     // nicht verstanden: Originalzeile zeigen
     mitte = `<span class="roh">${esc(z.raw.trim())}</span>`;
@@ -106,6 +120,7 @@ function aktualisiere() {
   const teile = [];
   if (ergebnis.tage.length) teile.push([zahl(ergebnis.tage.length, 'Tag', 'Tage'), zahl(nUeb, 'Übung', 'Übungen'), zahl(nSaetze, 'Satz', 'Sätze')].join(', '));
   if (ergebnis.fehlerAnzahl) teile.push(`<span class="rot">${zahl(ergebnis.fehlerAnzahl, 'Zeile', 'Zeilen')} nicht verstanden</span>`);
+  if (ergebnis.offenAnzahl) teile.push(`${zahl(ergebnis.offenAnzahl, 'Zeile', 'Zeilen')} nicht ausgefüllt`);
   if (ergebnis.warnAnzahl) teile.push(`<span class="gelb">${zahl(ergebnis.warnAnzahl, 'Warnung', 'Warnungen')}</span>`);
   el.zusammenfassung.innerHTML = teile.join(' · ');
 
@@ -131,6 +146,7 @@ function speichern() {
 
   const neu = new Map(tage.map((t) => [t.datum, t]));
   daten.tage = [...daten.tage.filter((t) => !neu.has(t.datum)), ...neu.values()];
+  daten.vorlagen = merkeAufbau(daten.vorlagen, ergebnis.alleTage);
   sichern();
 
   el.eingabe.value = '';
@@ -171,49 +187,98 @@ async function importieren(datei) {
   }
   if (daten.tage.length && !confirm(
     `Die ${daten.tage.length} gespeicherten Tage werden durch ${neu.tage.length} Tage aus der Datei ersetzt.\n\nWeiter?`)) return;
-  daten = { version: 1, tage: neu.tage };
+  daten = { version: 1, tage: neu.tage, vorlagen: neu.vorlagen ?? {} };
   sichern();
   el.meldung.className = 'meldung ok';
   el.meldung.textContent = `${neu.tage.length} Tage importiert.`;
 }
 
+// ---------- Vorlage ----------
+
+const tm = (iso) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.`;
+function plus6(iso) { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 6); return d.toISOString().slice(0, 10); }
+
+async function kopiereVorlage() {
+  try {
+    await navigator.clipboard.writeText(el.vorlageText.value);
+    el.vorlageMeldung.className = 'meldung ok';
+    el.vorlageMeldung.textContent = 'Kopiert. Jetzt in Notizen einfügen.';
+  } catch {
+    // Fallback: markieren, dann über das iOS-Menü kopieren
+    el.vorlageText.focus();
+    el.vorlageText.select();
+    el.vorlageMeldung.className = 'meldung';
+    el.vorlageMeldung.textContent = 'Text ist markiert – über „Kopieren“ im Menü kopieren.';
+  }
+}
+
+function zeigeVorlage() {
+  if (!el.vorlageBereich.hidden) { el.vorlageBereich.hidden = true; return; }
+  const montag = vorlagenMontag();
+  const { text, hatVorbild } = vorlage(daten.tage, mapping, montag, daten.vorlagen);
+  el.vorlageTitel.textContent = `Vorlage für ${tm(montag)}–${tm(plus6(montag))}`;
+  el.vorlageText.value = text;
+  el.vorlageText.rows = Math.min(24, text.split('\n').length);
+  el.vorlageBereich.hidden = false;
+  el.vorlageMeldung.className = 'meldung';
+  el.vorlageMeldung.textContent = hatVorbild ? ''
+    : 'Noch keine Woche gespeichert. Nach der ersten gespeicherten Woche stehen hier deine Übungen mit Gewichten.';
+  if (hatVorbild) kopiereVorlage();
+}
+
+function allesLoeschen() {
+  if (!daten.tage.length) return;
+  if (!confirm(`Alle ${daten.tage.length} gespeicherten Tage löschen?\n\nDas lässt sich nur mit einer Sicherung rückgängig machen.`)) return;
+  daten = { version: 1, tage: [], vorlagen: {} };
+  sichern();
+  el.meldung.className = 'meldung ok';
+  el.meldung.textContent = 'Alle Daten gelöscht.';
+}
+
 // ---------- Beispiel (Gewichte erfunden) ----------
 
-const BEISPIEL = `## 2026-11-23 BACAK
+const BEISPIEL = `PAZARTESİ 30.11.2026 – BACAK KARIN
 KG 78,5
-Squat 70 9,8,6
-Beinstrecker einbeinig 32 9,8
-Beinbeuger 20 12,12
-Wadenheben 40 15,14,12
-Bauch 15,15
+Squat 70kg (9,8,6)
+Beinstrecker sgl. 32kg (10,9)
+Beinbeuger 45kg (12,12)
+CalfRaise 95.3kg (12,8)
+Bauch Maschine 73kg (14,11)
 
-## 2026-11-24 PULL
-Pulldown 55 12,10,9
-Rudern 50 11,10
-EZ-Curl 25 10,9,8
-Hammer Curl 12 12,10
-Shrugs 30 12,12
+SALI 01.12.2026 – SIRT BİCEPS
+Sırt
+Pulldown 73kg (11,9,7)
+Row 45kg (12,12)
+Bizeps
+Biceps Ez Curl 10kg (12,8)
+*HammerCurl 12.5kg (9,9)
+*SpiderCurl 7.9kg (10,9)
+Shrugs 30kg (17,15)
 
-## 2026-11-25 PUSH
-Seitheben 8 12,12,12
-Cable Cross 15 12,11
-Schulterpresse 40 10,8
-Pushdowns 25 12,10
-Overhead 20 12,10
-Bankdrückn 60 8,7,6
-Butterfly 45 12,11
+ÇARŞAMBA 02.12.2026 – GÖĞÜS TRİCEPS OMUZ
+Omuz-Triceps
+Lateral raise cable 5.7kg (11,8, )
+Cable Cross 5.7kg (11,8)
+Omuz Press 40kg (14,11)
+Push-Downs 23.8kg (12,11)
+One hand overhead 5kg (10,8)
+Göğüs
+Bench 59kg (7,5)
+Butterfly 79kg (11,10)
 
-## 2026-11-27 PULL BACAK
-Latzug 55 12,11
-Row 50 12,10
-BSS 16 10,9
-Beinbeuger 22,5 10,9
+PERŞEMBE 03.12.2026 – PAUSE
 
-## 2026-11-28 PUSH
-Bankdrücken 60 8,7,6
-Seitheben 8 12,12
-Schulterpresse 40 10, 9
-Bauch 3x15`;
+CUMA 04.12.2026 – SIRT BİCEPS + BACAK
+Sırt
+Pulldown 73kg (,,)
+Row 45kg (,)
+Bizeps (Supersatz)
+Biceps Ez Curl 10kg (,)
+*HammerCurl 12.5kg (,)
+*SpiderCurl 10.2kg (,)
+Bacak
+BSS (, , )
+Beinbeuger (,)`;
 
 // ---------- Start ----------
 
@@ -238,6 +303,9 @@ async function start() {
   el.eingabe.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(aktualisiere, 150); });
   el.speichern.addEventListener('click', speichern);
   el.export.addEventListener('click', exportieren);
+  el.vorlageKnopf.addEventListener('click', zeigeVorlage);
+  el.vorlageKopieren.addEventListener('click', kopiereVorlage);
+  el.loeschen.addEventListener('click', allesLoeschen);
   el.import.addEventListener('click', () => el.datei.click());
   el.datei.addEventListener('change', () => {
     if (el.datei.files[0]) importieren(el.datei.files[0]);

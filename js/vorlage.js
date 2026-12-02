@@ -1,0 +1,83 @@
+// Vorlage für die nächste Woche: nimmt für jeden Wochentag den letzten
+// gespeicherten Tag als Vorbild, setzt das neue Datum ein, behält Gewichte
+// und leert die Wiederholungen. Reine Funktionen, kein DOM.
+
+import { parse, buildIndex, WOCHENTAGE_TR } from './parser.js';
+import { wochenStart } from './kennzahlen.js';
+
+const iso = (d) => d.toISOString().slice(0, 10);
+function plusTage(isoDatum, n) {
+  const d = new Date(isoDatum + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() + n);
+  return iso(d);
+}
+const tagNr = (isoDatum) => new Date(isoDatum + 'T00:00:00Z').getUTCDay();
+const deDatum = (isoDatum) => `${isoDatum.slice(8, 10)}.${isoDatum.slice(5, 7)}.${isoDatum.slice(0, 4)}`;
+// 95.3 -> "95.3kg" (Punkt wie in den Notizen)
+const kg = (g) => (g === null || g === undefined ? '' : ` ${String(g)}kg`);
+
+/** Montag der Woche, in der "morgen" liegt: sonntags die nächste Woche, sonst die laufende. */
+export function vorlagenMontag(heute = new Date()) {
+  const morgen = new Date(Date.UTC(heute.getFullYear(), heute.getMonth(), heute.getDate() + 1));
+  return wochenStart(iso(morgen));
+}
+
+function kopf(datum, label) {
+  return `${WOCHENTAGE_TR[tagNr(datum)]} ${deDatum(datum)}${label ? ` – ${label}` : ''}`;
+}
+
+/** Schreibt einen gespeicherten Tag als leere Vorlage für ein neues Datum um. */
+function umschreiben(tag, neuesDatum, mapping, idx) {
+  const { zeilen } = parse(tag.roh, mapping, idx);
+  return zeilen.map((z) => {
+    switch (z.typ) {
+      case 'kopf': return kopf(neuesDatum, z.label ?? tag.label);
+      case 'gewicht': return 'KG';
+      case 'uebung':
+      case 'offen':
+        if (z.kgZeile) return 'KG';
+        if (z.fehler || z.name === undefined) return z.raw.trim();
+        return `${z.stern ? '*' : ''}${z.name}${kg(z.gewicht)} (${','.repeat(Math.max(1, z.slots) - 1)})`;
+      case 'leer': return '';
+      default: return z.raw.trim(); // Abschnitt, Unbekanntes
+    }
+  }).join('\n').trimEnd();
+}
+
+/**
+ * Merkt sich pro Wochentag den neuesten Aufbau – auch von Tagen, die leer
+ * blieben und deshalb nicht als Training gespeichert werden.
+ * vorlagen: { "1": { datum, label, roh }, ... }  (Schlüssel = getUTCDay)
+ */
+export function merkeAufbau(vorlagen, alleTage) {
+  const neu = { ...vorlagen };
+  for (const t of alleTage) {
+    const k = String(tagNr(t.datum));
+    if (!neu[k] || neu[k].datum <= t.datum) neu[k] = { datum: t.datum, label: t.label, roh: t.roh };
+  }
+  return neu;
+}
+
+/**
+ * Text der Vorlage für die Woche ab `montag`.
+ * Vorbild je Wochentag: der neueste gespeicherte Tag oder gemerkte Aufbau.
+ * Tage ohne Vorbild erscheinen als "– PAUSE".
+ */
+export function vorlage(tage, mapping, montag, vorlagen = {}) {
+  const idx = buildIndex(mapping);
+  const frueher = [...tage, ...Object.values(vorlagen)]
+    .filter((t) => t.datum < montag)
+    .sort((a, b) => a.datum.localeCompare(b.datum));
+  const bloecke = [];
+  for (let i = 0; i < 7; i++) {
+    const datum = plusTage(montag, i);
+    const vorbild = frueher.filter((t) => tagNr(t.datum) === tagNr(datum)).at(-1);
+    bloecke.push(vorbild ? umschreiben(vorbild, datum, mapping, idx) : kopf(datum, 'PAUSE'));
+  }
+  // Körpergewicht: Fehlt eine KG-Zeile ganz, kommt sie unter den Montag
+  if (!bloecke.some((b) => /^KG\s*$/m.test(b))) {
+    const [erste, ...rest] = bloecke[0].split('\n');
+    bloecke[0] = [erste, 'KG', ...rest].join('\n');
+  }
+  return { text: bloecke.join('\n\n') + '\n', hatVorbild: frueher.length > 0 };
+}

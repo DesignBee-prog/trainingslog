@@ -6,6 +6,7 @@
 //   Sırt                                   Zwischenüberschrift (aus dem Mapping)
 //   Squat 70kg (9,8,6)                     Übung: Name Gewicht (Wdh.)
 //   *HammerCurl 12.5kg (,)                 * = Alternative; leere Klammer = nicht ausgefüllt
+//   Squat 70kg ↑ (,,) [12,12,13]           ↑ und [..] = Hinweise aus der Vorlage, werden überlesen
 //
 // Das ältere Format geht weiter:  ## 2026-11-30 BACAK / Squat 70 9,8,6 / 3x10
 
@@ -91,7 +92,8 @@ const KOPF_RE = /^(#+\s*)?(?:([\p{L}]+)\.?,?\s+)?(\d{4}-\d{1,2}-\d{1,2}|\d{1,2}\
 function zerlegeUebung(zeile) {
   let rest = zeile;
   const stern = /^\*/.test(rest);
-  rest = rest.replace(/^\*\s*/, '').replace(/[↑⬆]/g, ' ').trim(); // ↑ = Hinweis aus der Vorlage
+  // ↑ und [9,8,6] sind Hinweise aus der Vorlage (erhöhen / letzte Wdh.) – werden überlesen
+  rest = rest.replace(/^\*\s*/, '').replace(/[↑⬆]/g, ' ').replace(/\[[^\]]*\]/g, ' ').trim();
 
   let wdh = null;
   let slots = 0;

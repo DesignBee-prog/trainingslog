@@ -1,6 +1,7 @@
 // Vorlage für die nächste Woche: nimmt für jeden Wochentag den letzten
-// gespeicherten Tag als Vorbild, setzt das neue Datum ein, behält Gewichte
-// und leert die Wiederholungen. Reine Funktionen, kein DOM.
+// gespeicherten Tag als Vorbild, setzt das neue Datum ein, behält Gewichte,
+// leert die Wiederholungen und schreibt die alten als Ziel in [..] dahinter.
+// Reine Funktionen, kein DOM.
 
 import { parse, buildIndex, WOCHENTAGE_TR } from './parser.js';
 import { wochenStart, ampel } from './kennzahlen.js';
@@ -39,7 +40,9 @@ function umschreiben(tag, neuesDatum, mapping, idx, erhoehen) {
         if (z.fehler || z.name === undefined) return z.raw.trim();
         {
           const pfeil = z.id && erhoehen.has(`${tagNr(tag.datum)}|${z.id}`) ? ' ↑' : '';
-          return `${z.stern ? '*' : ''}${z.name}${kg(z.gewicht)}${pfeil} (${','.repeat(Math.max(1, z.slots) - 1)})`;
+          // Letzte Wiederholungen als Ziel in eckigen Klammern (nur wenn ausgefüllt)
+          const ziel = z.typ === 'uebung' && z.wdh?.length ? ` [${z.wdh.join(',')}]` : '';
+          return `${z.stern ? '*' : ''}${z.name}${kg(z.gewicht)}${pfeil} (${','.repeat(Math.max(1, z.slots) - 1)})${ziel}`;
         }
       case 'leer': return '';
       default: return z.raw.trim(); // Abschnitt, Unbekanntes

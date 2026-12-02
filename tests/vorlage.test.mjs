@@ -32,18 +32,18 @@ BSS (, , )`, mapping);
   assert.equal(hatVorbild, true);
   assert.equal(text, `PAZARTESİ 07.12.2026 – BACAK KARIN
 KG
-Squat 70kg (,,)
-CalfRaise 95.3kg (,)
+Squat 70kg (,,) [9,8,6]
+CalfRaise 95.3kg (,) [12,8]
 
 SALI 08.12.2026 – SIRT BİCEPS
 Sırt
-Pulldown 73kg (,,)
+Pulldown 73kg (,,) [11,9,7]
 Bizeps
-*HammerCurl 12.5kg (,)
+*HammerCurl 12.5kg (,) [9,9]
 *SpiderCurl 7.9kg (,)
 
 ÇARŞAMBA 09.12.2026 – GÖĞÜS TRİCEPS OMUZ
-Lateral raise cable 5.7kg (,,)
+Lateral raise cable 5.7kg (,,) [11,8]
 BSS (,,)
 
 PERŞEMBE 10.12.2026 – PAUSE
@@ -91,9 +91,15 @@ test('Grüne Ampel: Pfeil in der Vorlage, Parser ignoriert ihn', () => {
 Squat 70kg (12,12,13)
 Beinbeuger 45kg (12,11)`, mapping);
   const { text } = vorlage(tage, mapping, '2026-12-07');
-  assert.match(text, /^Squat 70kg ↑ \(,,\)$/m);
-  assert.match(text, /^Beinbeuger 45kg \(,\)$/m);
-  const r = parse('PAZARTESİ 07.12.2026 – BACAK\nSquat 72.5kg ↑ (10,9,8)', mapping);
+  assert.match(text, /^Squat 70kg ↑ \(,,\) \[12,12,13\]$/m);
+  assert.match(text, /^Beinbeuger 45kg \(,\) \[12,11\]$/m);
+  const r = parse('PAZARTESİ 07.12.2026 – BACAK\nSquat 72.5kg ↑ (10,9,8) [12,12,13]', mapping);
   assert.equal(r.fehlerAnzahl, 0);
   assert.deepEqual(r.tage[0].uebungen[0], { id: 'squat', gewicht: 72.5, wdh: [10, 9, 8] });
+});
+
+test('Vergessene Übung: alte Wdh. in [..] werden nicht gespeichert', () => {
+  const r = parse('PAZARTESİ 07.12.2026 – BACAK\nSquat 70kg (,,) [9,8,6]\nBeinbeuger 45kg (12,11) [12,12]', mapping);
+  assert.equal(r.zeilen[1].typ, 'offen');
+  assert.deepEqual(r.tage[0].uebungen, [{ id: 'beinbeuger', gewicht: 45, wdh: [12, 11] }]);
 });

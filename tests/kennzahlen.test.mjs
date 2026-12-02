@@ -50,6 +50,9 @@ KG 78,5
 Squat 60 12,10
 BSS 16 9
 Bankdrücken 60 8`, mapping);
+  const [, w2b] = wochenUebersicht(parse(`## 2026-11-23\nSquat 1 1\n## 2026-11-30\nHammerCurl 12.5kg (10,9)`, mapping).tage, mapping);
+  assert.equal(w2b.tonnage, 2 * 12.5 * 19);           // pro Arm -> doppelt
+  assert.deepEqual(w2b.muskeln, { bizeps: 2 });       // Sätze zählen einmal
   const [w1, w2] = wochenUebersicht(tage, mapping);
   assert.equal(w1.start, '2026-11-23');
   assert.equal(w1.saetze, 5);

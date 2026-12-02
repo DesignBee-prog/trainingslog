@@ -209,7 +209,7 @@ export function parse(text, mapping, idx = buildIndex(mapping)) {
     }
 
     const ex = mapping.uebungen[id];
-    const einseitig = ex.einbeinig ? 'einbeinig' : ex.einarmig ? 'einarmig' : null;
+    const einseitig = ex.einbeinig ? 'einbeinig' : ex.einarmig ? 'einarmig' : ex.pro_seite ? 'pro Arm' : null;
     Object.assign(out, { id, kanon: ex.name, einseitig, muskeln: ex.muskeln });
 
     if (!u.wdh || u.wdh.length === 0) {

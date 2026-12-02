@@ -223,7 +223,8 @@
       "muskeln": {
         "bizeps": 1.0,
         "unterarme": 0.5
-      }
+      },
+      "pro_seite": true
     },
     "spider_curl": {
       "name": "Spider-Curl",
@@ -234,7 +235,8 @@
       ],
       "muskeln": {
         "bizeps": 1.0
-      }
+      },
+      "pro_seite": true
     },
     "shrugs": {
       "name": "Shrugs",
@@ -258,7 +260,8 @@
       ],
       "muskeln": {
         "schulter_seitlich": 1.0
-      }
+      },
+      "pro_seite": true
     },
     "cable_cross": {
       "name": "Cable Cross",

@@ -66,7 +66,8 @@ export function wochenUebersicht(tage, mapping) {
     if (t.koerpergewicht != null) w.koerpergewicht = t.koerpergewicht;
     for (const u of t.uebungen) {
       const ex = mapping.uebungen[u.id];
-      const faktor = ex?.einbeinig || ex?.einarmig ? 2 : 1; // einseitig: beide Seiten
+      // Gewicht gilt pro Seite (einbeinig, einarmig, Kurzhantel je Arm): beide Seiten zählen
+      const faktor = ex?.einbeinig || ex?.einarmig || ex?.pro_seite ? 2 : 1;
       w.saetze += u.wdh.length;
       if (u.gewicht != null) w.tonnage += faktor * u.gewicht * u.wdh.reduce((a, b) => a + b, 0);
     }

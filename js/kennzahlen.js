@@ -52,6 +52,7 @@ function bestesE1rm(u) {
  *   rekorde        [{ id, e1rm, vorher, datum }] – nur wenn die Übung
  *                  schon früher vorkam und das alte Bestes übertroffen ist
  *   muskeln        harte Sätze pro Muskelgruppe
+ *   bestE1rm       { id: bestes geschätztes 1RM der Woche }
  */
 export function wochenUebersicht(tage, mapping) {
   const muskeln = harteSaetze(tage, mapping);
@@ -84,6 +85,7 @@ export function wochenUebersicht(tage, mapping) {
         if (!dieseWoche.has(u.id) || v > dieseWoche.get(u.id).e1rm) dieseWoche.set(u.id, { e1rm: v, datum: t.datum });
       }
     }
+    w.bestE1rm = Object.fromEntries([...dieseWoche].map(([id, { e1rm: v }]) => [id, v]));
     w.rekorde = [];
     for (const [id, { e1rm: v, datum }] of dieseWoche) {
       const alt = bestes.get(id);

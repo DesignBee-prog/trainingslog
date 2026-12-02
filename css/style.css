@@ -165,3 +165,57 @@ button:disabled { opacity: 0.45; }
 .vorlage h3 { font-size: 0.95rem; margin: 0; }
 .vorlage textarea { font-size: 16px; }
 button.gefahr { color: var(--rot); margin-top: 10px; }
+
+/* ---------- Körperfigur ---------- */
+:root { --figur-basis: #e6e8eb; --figur-neutral: #d6d9dd; --figur-haupt: #1757ac; --figur-neben: #9dc8f7; }
+@media (prefers-color-scheme: dark) {
+  :root { --figur-basis: #2a2f36; --figur-neutral: #353b43; --figur-haupt: #84b9f3; --figur-neben: #23466f; }
+}
+.figur { display: flex; gap: 6px; justify-content: center; }
+.figur figure { margin: 0; text-align: center; }
+.figur svg { width: 78px; height: auto; display: block; }
+.figur figcaption { font-size: 0.7rem; color: var(--leise); margin-top: 2px; }
+.figur .n { fill: var(--figur-neutral); }
+.figur .m { fill: var(--figur-basis); stroke: var(--karte); stroke-width: 0.8; transition: fill 0.2s; }
+.figur .m.neben { fill: var(--figur-neben); }
+.figur .m.haupt { fill: var(--figur-haupt); }
+
+/* ---------- 1RM ---------- */
+:root { --linie-1: #257de0; --linie-2: #f47230; --linie-3: #00b894; }
+@media (prefers-color-scheme: dark) { :root { --linie-1: #338ced; --linie-2: #e76624; --linie-3: #00a888; } }
+.chips { display: flex; gap: 6px; overflow-x: auto; padding: 10px 0 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none; display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 11px; border-radius: 999px; font-size: 0.82rem;
+  background: var(--bg); border: 1px solid transparent; color: var(--leise);
+}
+.chip.an { color: var(--text); border-color: var(--linie); }
+.chip.fokus { border-color: var(--text); }
+.chip i, .e1rm-tab i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.e1rm-tab { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 10px; font-variant-numeric: tabular-nums; }
+.e1rm-tab th { font-weight: 500; color: var(--leise); font-size: 0.75rem; text-align: right; padding: 4px 6px; }
+.e1rm-tab td { padding: 7px 6px; border-top: 1px solid var(--linie); text-align: right; white-space: nowrap; }
+.e1rm-tab th:first-child, .e1rm-tab td:first-child { text-align: left; white-space: normal; }
+.e1rm-tab td:first-child i { margin-right: 7px; }
+.hinweis { display: block; font-size: 0.75rem; color: var(--gelb); margin: 2px 0 0 16px; }
+.muskelbereich { display: flex; align-items: center; gap: 14px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--linie); }
+.muskeltext p { margin: 3px 0; font-size: 0.85rem; }
+.muskeltext .figur-titel { font-weight: 600; font-size: 0.95rem; margin-bottom: 6px; }
+.muskeltext .klein { font-size: 0.75rem; margin-top: 8px; }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.sw.haupt { background: var(--figur-haupt); }
+.sw.neben { background: var(--figur-neben); }
+
+/* ---------- Eingabe zuklappbar, Demo ---------- */
+details.eingabe > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+details.eingabe > summary::-webkit-details-marker { display: none; }
+details.eingabe > summary::after { content: '＋'; color: var(--leise); font-size: 1.1rem; }
+details.eingabe[open] > summary::after { content: '−'; }
+details.eingabe[open] > summary { margin-bottom: 10px; }
+.eingabe-knoepfe { justify-content: flex-end; }
+.demo-banner { background: var(--gelb-bg); color: var(--gelb); border-radius: var(--radius); padding: 10px 12px; font-size: 0.85rem; margin: 8px 0 4px; }
+.demo-banner a { color: inherit; font-weight: 600; }
+.daten-unten { margin-top: 10px; justify-content: space-between; }
+.daten-unten .gefahr { margin-top: 0; }
+.knopf-link { display: inline-block; padding: 6px 10px; font-size: 0.85rem; border-radius: 8px; border: 1px solid var(--linie); background: var(--bg); color: var(--text); text-decoration: none; }

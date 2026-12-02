@@ -2,9 +2,12 @@ import { parse, buildIndex } from './parser.js';
 import { wochenUebersicht } from './kennzahlen.js';
 import { zeichneUebersicht } from './uebersicht.js';
 import { vorlage, vorlagenMontag, merkeAufbau } from './vorlage.js';
+import { demoText } from './demo.js';
 
-const SPEICHER_KEY = 'trainingslog.daten.v1';
-const ENTWURF_KEY = 'trainingslog.entwurf';
+// Demo-Modus (?demo): eigener Speicher, echte Daten bleiben unberührt
+const DEMO = new URLSearchParams(location.search).has('demo');
+const SPEICHER_KEY = DEMO ? 'trainingslog.demo.v1' : 'trainingslog.daten.v1';
+const ENTWURF_KEY = DEMO ? 'trainingslog.demo.entwurf' : 'trainingslog.entwurf';
 
 const $ = (id) => document.getElementById(id);
 const el = {
@@ -12,10 +15,11 @@ const el = {
   speichern: $('speichern'), meldung: $('meldung'), beispiel: $('beispiel'),
   vorlageKnopf: $('vorlage-knopf'), vorlageBereich: $('vorlage-bereich'), vorlageTitel: $('vorlage-titel'),
   vorlageText: $('vorlage-text'), vorlageKopieren: $('vorlage-kopieren'), vorlageMeldung: $('vorlage-meldung'),
-  loeschen: $('loeschen'),
+  loeschen: $('loeschen'), eingabeKarte: $('eingabe-karte'), demoBanner: $('demo-banner'),
   uebersicht: {
     bereich: $('uebersicht'), wochentitel: $('wochentitel'), kacheln: $('kacheln'),
     legende: $('satz-legende'), rahmen: $('satz-rahmen'), canvas: $('satz-diagramm'), tabelle: $('satz-tabelle'),
+    e1rm: { chips: $('e1rm-chips'), canvas: $('e1rm-diagramm'), tabelle: $('e1rm-tabelle'), figur: $('e1rm-figur'), muskeln: $('e1rm-muskeln') },
   },
   export: $('export'), import: $('import'), datei: $('datei'), bestand: $('bestand'),
 };
@@ -30,7 +34,17 @@ async function ladeJson(pfad) {
   return r.json();
 }
 
+function ladeDemo() {
+  const r = parse(demoText(vorlagenMontag()), mapping, idx);
+  return { version: 1, tage: r.tage, vorlagen: merkeAufbau({}, r.alleTage) };
+}
+
 function ladeDaten() {
+  if (DEMO) {
+    const d = ladeDemo();
+    localStorage.setItem(SPEICHER_KEY, JSON.stringify(d));
+    return d;
+  }
   const lokal = localStorage.getItem(SPEICHER_KEY);
   const d = lokal ? JSON.parse(lokal) : { version: 1, tage: [] };
   d.vorlagen ??= {};
@@ -47,7 +61,7 @@ function sichern() {
 function zeigeBestand() {
   const n = daten.tage.length;
   el.bestand.textContent = n
-    ? `${n} Trainingstage gespeichert, ${daten.tage[0].datum} bis ${daten.tage[n - 1].datum}.`
+    ? `${n === 1 ? '1 Trainingstag' : n + ' Trainingstage'} gespeichert, ${tm(daten.tage[0].datum)}${daten.tage[0].datum.slice(0, 4)} bis ${tm(daten.tage[n - 1].datum)}${daten.tage[n - 1].datum.slice(0, 4)}.`
     : 'Noch nichts gespeichert.';
 }
 
@@ -294,6 +308,10 @@ async function start() {
   if (idx.konflikte.length) console.warn('Mapping-Konflikte:', idx.konflikte);
   daten = ladeDaten();
   zeigeBestand();
+  el.demoBanner.hidden = !DEMO;
+  // Eingabe zugeklappt, wenn schon Daten da sind und kein Entwurf wartet
+  const entwurf = localStorage.getItem(ENTWURF_KEY);
+  el.eingabeKarte.open = !daten.tage.length || !!entwurf?.trim();
   const zeichne = () => zeichneUebersicht(wochenUebersicht(daten.tage, mapping), mapping, el.uebersicht);
   zeichne();
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', zeichne);

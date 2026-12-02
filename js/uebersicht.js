@@ -1,3 +1,5 @@
+import { figurSVG } from './figur.js';
+
 // Kacheln und Balkendiagramm. Bekommt fertig berechnete Wochen
 // (wochenUebersicht) und zeichnet nur.
 
@@ -157,4 +159,172 @@ export function zeichneUebersicht(wochen, mapping, el) {
     return;
   }
   zeichneSaetze(wochen, mapping, el);
+  zeichneE1rm(wochen, mapping, el.e1rm);
+}
+
+// ---------- Geschätztes 1RM ----------
+
+const AUSWAHL_KEY = 'trainingslog.e1rm-auswahl';
+const MAX_LINIEN = 3; // geprüfte Farbfolge trägt 3 Linien sicher
+let e1rmDiagramm = null;
+let auswahl = null;   // [{ id, slot }]
+let fokus = null;     // Übung, deren Muskeln die Figur zeigt
+
+function ladeAuswahl(verfuegbar) {
+  if (auswahl) return;
+  try { auswahl = JSON.parse(localStorage.getItem(AUSWAHL_KEY)) ?? []; } catch { auswahl = []; }
+  auswahl = auswahl.filter((a) => verfuegbar.includes(a.id));
+  if (!auswahl.length) {
+    auswahl = ['squat', 'bankdruecken', 'pulldown'].filter((id) => verfuegbar.includes(id)).map((id, slot) => ({ id, slot }));
+  }
+  fokus = auswahl[0]?.id ?? verfuegbar[0] ?? null;
+}
+
+function waehle(id) {
+  const i = auswahl.findIndex((a) => a.id === id);
+  if (i >= 0) {
+    if (fokus !== id) { fokus = id; return; }   // erster Tipp: nur Figur umschalten
+    auswahl.splice(i, 1);                        // zweiter Tipp: abwählen
+    fokus = auswahl.at(-1)?.id ?? null;
+  } else {
+    if (auswahl.length >= MAX_LINIEN) auswahl.shift();   // älteste fliegt raus
+    const belegt = new Set(auswahl.map((a) => a.slot));
+    const slot = [0, 1, 2].find((s) => !belegt.has(s));
+    auswahl.push({ id, slot });
+    fokus = id;
+  }
+  localStorage.setItem(AUSWAHL_KEY, JSON.stringify(auswahl));
+}
+
+function linienFarben() {
+  const css = getComputedStyle(document.documentElement);
+  return [1, 2, 3].map((i) => css.getPropertyValue(`--linie-${i}`).trim());
+}
+
+const endWert = {
+  id: 'endWert',
+  afterDatasetsDraw(chart) {
+    const { ctx } = chart;
+    ctx.save();
+    ctx.font = '600 11px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillStyle = chart.options.plugins.endWert.farbe;
+    ctx.textBaseline = 'middle';
+    // Endpunkte sammeln, nach Höhe sortieren und auseinanderschieben (min. 13 px)
+    const marken = chart.data.datasets.map((d, i) => {
+      const j = d.data.findLastIndex((v) => v !== null);
+      if (j < 0) return null;
+      const p = chart.getDatasetMeta(i).data[j];
+      return { x: p.x + 7, y: p.y, text: zahl(d.data[j], 0) };
+    }).filter(Boolean).sort((a, b) => a.y - b.y);
+    for (let k = 1; k < marken.length; k++) {
+      if (marken[k].y - marken[k - 1].y < 13) marken[k].y = marken[k - 1].y + 13;
+    }
+    for (const m of marken) ctx.fillText(m.text, m.x, m.y);
+    ctx.restore();
+  },
+};
+
+function trend(werte) {
+  const da = werte.map((v, i) => [v, i]).filter(([v]) => v !== null);
+  if (!da.length) return { jetzt: null };
+  const jetzt = da.at(-1)[0];
+  let best = -Infinity, bestI = 0;
+  for (const [v, i] of da) if (v > best + 1e-9) { best = v; bestI = i; }
+  // Wochen mit Training seit dem letzten Bestwert
+  const seit = da.filter(([, i]) => i > bestI).length;
+  return { jetzt, best, plus: jetzt - da[0][0], seit, anzahl: da.length };
+}
+
+function zeichneE1rm(wochen, mapping, el) {
+  const verfuegbar = Object.keys(mapping.uebungen).filter((id) => wochen.some((w) => w.bestE1rm[id] !== undefined));
+  ladeAuswahl(verfuegbar);
+  const farbe = linienFarben();
+  const f = farben();
+  const name = (id) => mapping.uebungen[id].name;
+  const slotVon = (id) => auswahl.find((a) => a.id === id)?.slot;
+
+  // Auswahl-Chips: dienen zugleich als Legende
+  const reihenfolge = [...auswahl.map((a) => a.id), ...verfuegbar.filter((id) => slotVon(id) === undefined)];
+  el.chips.innerHTML = reihenfolge.map((id) => {
+    const s = slotVon(id);
+    const an = s !== undefined;
+    return `<button type="button" class="chip${an ? ' an' : ''}${id === fokus ? ' fokus' : ''}" data-id="${id}" aria-pressed="${an}">` +
+      `${an ? `<i style="background:${farbe[s]}"></i>` : ''}${name(id)}</button>`;
+  }).join('');
+  el.chips.onclick = (e) => {
+    const b = e.target.closest('.chip');
+    if (!b) return;
+    waehle(b.dataset.id);
+    zeichneE1rm(wochen, mapping, el);
+  };
+
+  const labels = wochen.map((w) => tm(w.start));
+  const datasets = auswahl.map(({ id, slot }) => ({
+    label: name(id),
+    data: wochen.map((w) => w.bestE1rm[id] ?? null),
+    borderColor: farbe[slot],
+    backgroundColor: farbe[slot],
+    pointBackgroundColor: farbe[slot],
+    pointBorderColor: f.karte,
+    pointBorderWidth: 2,
+    pointRadius: 4.5,
+    pointHoverRadius: 6,
+    borderWidth: 2,
+    tension: 0.25,
+    spanGaps: true,
+  }));
+
+  if (e1rmDiagramm) e1rmDiagramm.destroy();
+  e1rmDiagramm = new Chart(el.canvas, {
+    type: 'line',
+    data: { labels, datasets },
+    plugins: [endWert],
+    options: {
+      maintainAspectRatio: false,
+      animation: false,
+      layout: { padding: { right: 30, top: 8 } },
+      interaction: { mode: 'index', intersect: false },
+      scales: {
+        x: { ticks: { color: f.leise, font: { size: 11 } }, grid: { display: false }, border: { color: f.gitter } },
+        y: {
+          grace: '8%',
+          ticks: { color: f.leise, font: { size: 11 }, callback: (v) => `${v} kg` },
+          grid: { color: f.gitter }, border: { display: false },
+        },
+      },
+      plugins: {
+        legend: { display: false },
+        endWert: { farbe: f.text },
+        tooltip: {
+          backgroundColor: f.karte, titleColor: f.text, bodyColor: f.text,
+          borderColor: f.gitter, borderWidth: 1, padding: 8, boxPadding: 4, usePointStyle: true,
+          callbacks: {
+            title: (items) => `Woche ${items[0].label}`,
+            label: (it) => ` ${it.dataset.label}: ${zahl(it.raw, 1)} kg`,
+          },
+        },
+      },
+    },
+  });
+
+  // Zusammenfassung je Übung (zugleich Tabellenansicht)
+  el.tabelle.innerHTML = auswahl.length ? `<table class="e1rm-tab">
+    <thead><tr><th>Übung</th><th>Aktuell</th><th>Seit Beginn</th></tr></thead><tbody>
+    ${auswahl.map(({ id, slot }) => {
+      const t = trend(wochen.map((w) => w.bestE1rm[id] ?? null));
+      const plus = t.anzahl > 1 ? `${t.plus >= 0 ? '+' : '−'}${zahl(Math.abs(t.plus), 1)} kg` : '–';
+      const stagniert = t.seit >= 3 ? `<span class="hinweis">⚠ seit ${t.seit} Wochen kein neues Bestes</span>` : '';
+      return `<tr><td><i style="background:${farbe[slot]}"></i>${name(id)}${stagniert}</td>
+        <td>${zahl(t.jetzt, 1)} kg</td><td>${plus}</td></tr>`;
+    }).join('')}</tbody></table>` : '<p class="leise">Oben eine Übung antippen.</p>';
+
+  // Körperfigur: Muskeln der zuletzt angetippten Übung
+  const muskeln = fokus ? mapping.uebungen[fokus].muskeln : {};
+  const haupt = Object.entries(muskeln).filter(([, a]) => a >= 1).map(([m]) => mapping.muskelgruppen[m].name);
+  const neben = Object.entries(muskeln).filter(([, a]) => a < 1).map(([m]) => mapping.muskelgruppen[m].name);
+  el.figur.innerHTML = figurSVG(muskeln);
+  el.muskeln.innerHTML = fokus ? `<p class="figur-titel">${name(fokus)}</p>
+    <p><i class="sw haupt"></i>${haupt.join(', ')}</p>
+    ${neben.length ? `<p><i class="sw neben"></i>${neben.join(', ')}</p>` : ''}
+    <p class="leise klein">Zählt für die Sätze: nur der Hauptmuskel.</p>` : '';
 }

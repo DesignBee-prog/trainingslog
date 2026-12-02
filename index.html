@@ -15,6 +15,9 @@
 </head>
 <body>
   <main>
+    <div id="demo-banner" class="demo-banner" hidden>
+      Demo mit erfundenen Daten – deine echten Daten bleiben unberührt. <a href="./">Demo beenden</a>
+    </div>
     <h1>Trainingslog</h1>
 
     <details class="karte anleitung">
@@ -42,9 +45,9 @@ Squat 70kg (9,8,6)
       <p>Tageskopf mit Datum. Übung, Gewicht, Wiederholungen in Klammern. Leere Klammer = nicht gemacht. Zwischenüberschriften wie „Sırt“ oder „Bizeps“ werden erkannt.</p>
     </details>
 
-    <section class="karte">
-      <div class="kopfzeile">
-        <h2>Woche eintragen</h2>
+    <details class="karte eingabe" id="eingabe-karte">
+      <summary><h2>Woche eintragen</h2></summary>
+      <div class="kopfzeile eingabe-knoepfe">
         <div class="knoepfe">
           <button type="button" id="beispiel" class="klein">Beispiel</button>
           <button type="button" id="vorlage-knopf" class="klein">Vorlage</button>
@@ -67,7 +70,7 @@ Squat 70kg (9,8,6)
 
       <button type="button" id="speichern" class="haupt" disabled>Speichern</button>
       <p id="meldung" class="meldung" aria-live="polite"></p>
-    </section>
+    </details>
 
     <section id="uebersicht" class="uebersicht" hidden>
       <p id="wochentitel" class="wochentitel"></p>
@@ -83,6 +86,18 @@ Squat 70kg (9,8,6)
           <div id="satz-tabelle"></div>
         </details>
       </div>
+
+      <div class="karte viz">
+        <h2>Geschätztes 1RM</h2>
+        <p class="leise">Bester Satz pro Woche, nach Epley. Bis zu 3 Übungen.</p>
+        <div id="e1rm-chips" class="chips"></div>
+        <div class="diagramm" style="height: 230px"><canvas id="e1rm-diagramm" role="img" aria-label="Geschätztes 1RM pro Woche. Werte in der Tabelle darunter."></canvas></div>
+        <div id="e1rm-tabelle"></div>
+        <div class="muskelbereich">
+          <div id="e1rm-figur"></div>
+          <div id="e1rm-muskeln" class="muskeltext"></div>
+        </div>
+      </div>
     </section>
 
     <section class="karte">
@@ -95,7 +110,10 @@ Squat 70kg (9,8,6)
       </div>
       <input type="file" id="datei" accept="application/json,.json" hidden>
       <p id="bestand" class="leise"></p>
-      <button type="button" id="loeschen" class="klein gefahr">Alle Daten löschen</button>
+      <div class="knoepfe daten-unten">
+        <a class="klein knopf-link" href="./?demo">Demo ansehen</a>
+        <button type="button" id="loeschen" class="klein gefahr">Alle Daten löschen</button>
+      </div>
     </section>
   </main>
 

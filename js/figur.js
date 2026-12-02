@@ -43,17 +43,19 @@ const HINTEN_MITTE = [
   ['ruecken', '<rect x="43" y="71" width="14" height="12" rx="4"/>'],
 ];
 
-function klasse(muskel, anteile) {
-  if (!muskel) return 'n';
-  const a = anteile[muskel] ?? 0;
-  return a >= 1 ? 'm haupt' : a > 0 ? 'm neben' : 'm';
+function anteilKlasse(anteile) {
+  return (muskel) => {
+    const a = anteile[muskel] ?? 0;
+    return a >= 1 ? 'haupt' : a > 0 ? 'neben' : '';
+  };
 }
 
-function ansicht(halb, mitte, anteile, titel) {
+function ansicht(halb, mitte, zusatz, titel) {
+  const klasse = (m) => (m ? `m ${zusatz(m)}`.trim() : 'n');
   const teile = [];
-  for (const [m, form] of mitte) teile.push(`<g class="${klasse(m, anteile)}"${m ? ` data-m="${m}"` : ''}>${form}</g>`);
+  for (const [m, form] of mitte) teile.push(`<g class="${klasse(m)}"${m ? ` data-m="${m}"` : ''}>${form}</g>`);
   for (const [m, form] of halb) {
-    const k = klasse(m, anteile);
+    const k = klasse(m);
     const dm = m ? ` data-m="${m}"` : '';
     teile.push(`<g class="${k}"${dm}>${form}</g>`);
     teile.push(`<g class="${k}"${dm} transform="translate(100 0) scale(-1 1)">${form}</g>`);
@@ -61,10 +63,19 @@ function ansicht(halb, mitte, anteile, titel) {
   return `<svg viewBox="18 0 64 174" role="img" aria-label="${titel}">${teile.join('')}</svg>`;
 }
 
-/** Zwei Figuren nebeneinander (vorne, hinten). */
-export function figurSVG(anteile = {}) {
-  return `<div class="figur">
-    <figure>${ansicht(VORNE_HALB, VORNE_MITTE, anteile, 'Körper vorne')}<figcaption>vorne</figcaption></figure>
-    <figure>${ansicht(HINTEN_HALB, HINTEN_MITTE, anteile, 'Körper hinten')}<figcaption>hinten</figcaption></figure>
+function zweiAnsichten(zusatz, extraKlasse = '') {
+  return `<div class="figur ${extraKlasse}">
+    <figure>${ansicht(VORNE_HALB, VORNE_MITTE, zusatz, 'Körper vorne')}<figcaption>vorne</figcaption></figure>
+    <figure>${ansicht(HINTEN_HALB, HINTEN_MITTE, zusatz, 'Körper hinten')}<figcaption>hinten</figcaption></figure>
   </div>`;
+}
+
+/** Haupt-/Nebenmuskeln einer Übung. */
+export function figurSVG(anteile = {}) {
+  return zweiAnsichten(anteilKlasse(anteile));
+}
+
+/** Wärmebild: stufen = { muskel: 0..5 }, aktiv = angetippter Muskel. */
+export function waermeSVG(stufen, aktiv = null) {
+  return zweiAnsichten((m) => `s${stufen[m] ?? 0}${m === aktiv ? ' aktiv' : ''}`, 'gross');
 }

@@ -77,13 +77,20 @@ Squat 70kg (9,8,6)
       <div id="kacheln" class="kacheln"></div>
 
       <div class="karte viz">
-        <h2>Harte Sätze pro Muskelgruppe</h2>
-        <p class="leise">Nur Hauptmuskel, letzte 4 Wochen</p>
-        <div id="satz-legende" class="legende"></div>
-        <div id="satz-rahmen" class="diagramm"><canvas id="satz-diagramm" role="img"></canvas></div>
-        <details class="tabelle">
-          <summary>Als Tabelle</summary>
-          <div id="satz-tabelle"></div>
+        <h2>Harte Sätze diese Woche</h2>
+        <p class="leise">Nur Hauptmuskel. Auf einen Muskel tippen.</p>
+        <div id="waerme-figur" class="waerme"></div>
+        <p id="waerme-info" class="waerme-info" aria-live="polite"></p>
+        <div id="waerme-skala" class="skala"></div>
+        <div id="waerme-liste" class="muskelliste"></div>
+        <details id="satz-details" class="verlauf">
+          <summary>Verlauf der letzten 4 Wochen</summary>
+          <div id="satz-legende" class="legende"></div>
+          <div id="satz-rahmen" class="diagramm"><canvas id="satz-diagramm" role="img"></canvas></div>
+          <details class="tabelle">
+            <summary>Als Tabelle</summary>
+            <div id="satz-tabelle"></div>
+          </details>
         </details>
       </div>
 

@@ -1,4 +1,4 @@
-import { figurSVG } from './figur.js';
+import { figurSVG, waermeSVG } from './figur.js';
 
 // Kacheln und Balkendiagramm. Bekommt fertig berechnete Wochen
 // (wochenUebersicht) und zeichnet nur.
@@ -150,15 +150,75 @@ function zeichneSaetze(wochen, mapping, el) {
     <tbody>${muskeln.map((m, j) => `<tr><td>${namen[j]}</td>${datasets.map((d) => `<td>${zahl(d.data[j])}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
 
+// ---------- Wärmebild ----------
+
+// Stufen: 0 | 1–4 | 5–9 | 10–14 | 15–19 | 20+
+const STUFEN = [[0, '0'], [1, '1–4'], [5, '5–9'], [10, '10–14'], [15, '15–19'], [20, '20+']];
+const stufe = (n) => STUFEN.findLastIndex(([ab]) => n >= ab);
+let aktiverMuskel = null;
+
+function zeichneWaerme(wochen, mapping, el) {
+  const w = wochen.at(-1);
+  const v = wochen.at(-2);
+  const muskeln = Object.keys(mapping.muskelgruppen);
+  const stufen = Object.fromEntries(muskeln.map((m) => [m, stufe(w.muskeln[m] ?? 0)]));
+  const name = (m) => mapping.muskelgruppen[m].name;
+
+  const info = () => {
+    if (!aktiverMuskel) { el.info.innerHTML = '&nbsp;'; return; }
+    const n = w.muskeln[aktiverMuskel] ?? 0;
+    const vor = v ? ` · Vorwoche ${zahl(v.muskeln[aktiverMuskel] ?? 0)}` : '';
+    el.info.innerHTML = `<b>${name(aktiverMuskel)}</b>: ${zahl(n)} ${n === 1 ? 'Satz' : 'Sätze'}${vor}`;
+  };
+  const male = () => {
+    el.figur.innerHTML = waermeSVG(stufen, aktiverMuskel);
+    el.liste.querySelectorAll('[data-m]').forEach((r) => r.classList.toggle('aktiv', r.dataset.m === aktiverMuskel));
+    info();
+  };
+  const tippe = (e) => {
+    const t = e.target.closest('[data-m]');
+    if (!t) return;
+    aktiverMuskel = aktiverMuskel === t.dataset.m ? null : t.dataset.m;
+    male();
+  };
+
+  el.skala.innerHTML = STUFEN.map(([, text], i) => `<span><i class="s${i}"></i>${text}</span>`).join('') +
+    '<span class="richtwert">üblicher Richtwert: 10–20</span>';
+
+  // Liste: zugleich Tabellenansicht, mit Vergleich zur Vorwoche
+  el.liste.innerHTML = muskeln.map((m) => {
+    const n = w.muskeln[m] ?? 0;
+    const d = v ? n - (v.muskeln[m] ?? 0) : 0;
+    const pfeil = !v || d === 0 ? '' : `<span class="d">${d > 0 ? '▲' : '▼'}${zahl(Math.abs(d))}</span>`;
+    return `<button type="button" class="zeile-m" data-m="${m}"><i class="s${stufen[m]}"></i>` +
+      `<span class="name">${name(m)}</span><span class="n">${zahl(n)}</span>${pfeil}</button>`;
+  }).join('');
+
+  el.figur.onclick = tippe;
+  el.liste.onclick = tippe;
+  male();
+}
+
+let letzte = null; // für das Nachzeichnen beim Aufklappen
+
 export function zeichneUebersicht(wochen, mapping, el) {
   el.bereich.hidden = wochen.length === 0;
   if (!wochen.length) return;
+  letzte = { wochen, mapping, el };
   zeichneKacheln(wochen, el);
+  zeichneWaerme(wochen, mapping, el.waerme);
   if (typeof Chart === 'undefined') {
     el.rahmen.textContent = 'Chart.js wurde nicht geladen (offline?).';
     return;
   }
-  zeichneSaetze(wochen, mapping, el);
+  // Balken nur zeichnen, wenn der Verlauf aufgeklappt ist (zugeklappt hat das Canvas keine Größe)
+  if (!el.details.dataset.lauscht) {
+    el.details.dataset.lauscht = '1';
+    el.details.addEventListener('toggle', () => {
+      if (el.details.open && letzte) zeichneSaetze(letzte.wochen, letzte.mapping, letzte.el);
+    });
+  }
+  if (el.details.open) zeichneSaetze(wochen, mapping, el);
   zeichneE1rm(wochen, mapping, el.e1rm);
 }
 

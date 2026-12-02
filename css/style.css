@@ -219,3 +219,33 @@ details.eingabe[open] > summary { margin-bottom: 10px; }
 .daten-unten { margin-top: 10px; justify-content: space-between; }
 .daten-unten .gefahr { margin-top: 0; }
 .knopf-link { display: inline-block; padding: 6px 10px; font-size: 0.85rem; border-radius: 8px; border: 1px solid var(--linie); background: var(--bg); color: var(--text); text-decoration: none; }
+
+/* ---------- Wärmebild ---------- */
+:root { --h0: var(--figur-basis); --h1: #84b9f3; --h2: #519ced; --h3: #257de0; --h4: #1b64be; --h5: #0f4a96; }
+@media (prefers-color-scheme: dark) {
+  :root { --h1: #1757ac; --h2: #2370cd; --h3: #338ced; --h4: #6aabf1; --h5: #9dc8f7; }
+}
+.waerme { margin: 12px 0 4px; }
+.figur.gross svg { width: 132px; }
+.figur.gross figcaption { font-size: 0.75rem; }
+.figur .m.s0 { fill: var(--h0); } .figur .m.s1 { fill: var(--h1); } .figur .m.s2 { fill: var(--h2); }
+.figur .m.s3 { fill: var(--h3); } .figur .m.s4 { fill: var(--h4); } .figur .m.s5 { fill: var(--h5); }
+.figur .m.aktiv { stroke: var(--text); stroke-width: 1.4; }
+.figur.gross .m { cursor: pointer; }
+.waerme-info { text-align: center; font-size: 0.9rem; margin: 6px 0 10px; min-height: 1.3em; }
+.skala { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; font-size: 0.72rem; color: var(--leise); }
+.skala span { display: inline-flex; align-items: center; gap: 4px; }
+.skala i, .muskelliste i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; flex: none; }
+.skala .richtwert { flex-basis: 100%; justify-content: center; }
+i.s0 { background: var(--h0); } i.s1 { background: var(--h1); } i.s2 { background: var(--h2); }
+i.s3 { background: var(--h3); } i.s4 { background: var(--h4); } i.s5 { background: var(--h5); }
+.muskelliste { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; margin-top: 14px; padding-top: 6px; border-top: 1px solid var(--linie); }
+.zeile-m {
+  display: flex; align-items: center; gap: 8px; padding: 7px 4px; border: 0; border-bottom: 1px solid var(--linie);
+  border-radius: 0; background: none; font-size: 0.85rem; text-align: left; font-variant-numeric: tabular-nums;
+}
+.zeile-m .name { flex: 1; }
+.zeile-m .n { font-weight: 600; }
+.zeile-m .d { font-size: 0.72rem; color: var(--leise); min-width: 2.2em; text-align: right; }
+.zeile-m.aktiv .name { font-weight: 600; }
+.verlauf > summary { font-size: 0.85rem; color: var(--leise); margin-top: 12px; cursor: pointer; }

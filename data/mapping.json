@@ -1,0 +1,310 @@
+{
+  "version": 1,
+  "muskelgruppen": {
+    "brust": {
+      "name": "Brust",
+      "bereich": "push"
+    },
+    "schulter_vorne": {
+      "name": "Schulter vorne",
+      "bereich": "push"
+    },
+    "schulter_seitlich": {
+      "name": "Schulter seitlich",
+      "bereich": "push"
+    },
+    "trizeps": {
+      "name": "Trizeps",
+      "bereich": "push"
+    },
+    "ruecken": {
+      "name": "Rücken",
+      "bereich": "pull"
+    },
+    "schulter_hinten": {
+      "name": "Schulter hinten",
+      "bereich": "pull"
+    },
+    "trapez": {
+      "name": "Trapez",
+      "bereich": "pull"
+    },
+    "bizeps": {
+      "name": "Bizeps",
+      "bereich": "pull"
+    },
+    "unterarme": {
+      "name": "Unterarme",
+      "bereich": "pull"
+    },
+    "quadrizeps": {
+      "name": "Quadrizeps",
+      "bereich": "beine"
+    },
+    "beinbeuger": {
+      "name": "Beinbeuger",
+      "bereich": "beine"
+    },
+    "gesaess": {
+      "name": "Gesäß",
+      "bereich": "beine"
+    },
+    "waden": {
+      "name": "Waden",
+      "bereich": "beine"
+    },
+    "bauch": {
+      "name": "Bauch",
+      "bereich": "rumpf"
+    }
+  },
+  "satzzaehlung": {
+    "mindestanteil": 1.0,
+    "erklaerung": "Ein Satz zählt nur für Muskeln mit Anteil >= mindestanteil. 1.0 = nur Hauptmuskel. Auf 0.5 setzen, damit Nebenmuskeln mitzählen."
+  },
+  "koerpergewicht_schluessel": [
+    "Gewicht",
+    "KG",
+    "Körpergewicht",
+    "Kilo"
+  ],
+  "uebungen": {
+    "squat": {
+      "name": "Kniebeuge",
+      "synonyme": [
+        "Squat",
+        "Squats",
+        "Kniebeugen",
+        "Back Squat"
+      ],
+      "muskeln": {
+        "quadrizeps": 1.0,
+        "gesaess": 0.5
+      }
+    },
+    "beinstrecker_einbeinig": {
+      "name": "Beinstrecker einbeinig",
+      "synonyme": [
+        "Leg Extension einbeinig",
+        "Beinstrecker 1-beinig",
+        "Beinstrecker single"
+      ],
+      "einbeinig": true,
+      "muskeln": {
+        "quadrizeps": 1.0
+      }
+    },
+    "beinstrecker": {
+      "name": "Beinstrecker",
+      "synonyme": [
+        "Leg Extension"
+      ],
+      "muskeln": {
+        "quadrizeps": 1.0
+      }
+    },
+    "beinbeuger": {
+      "name": "Beinbeuger",
+      "synonyme": [
+        "Leg Curl",
+        "Beincurl",
+        "Beinbeugen"
+      ],
+      "muskeln": {
+        "beinbeuger": 1.0
+      }
+    },
+    "bss": {
+      "name": "Bulgarian Split Squat",
+      "synonyme": [
+        "BSS",
+        "Bulgarische Kniebeuge",
+        "Split Squat"
+      ],
+      "einbeinig": true,
+      "muskeln": {
+        "quadrizeps": 1.0,
+        "gesaess": 0.5
+      }
+    },
+    "wadenheben": {
+      "name": "Wadenheben",
+      "synonyme": [
+        "Calf Raise",
+        "Calf Raises",
+        "Waden"
+      ],
+      "muskeln": {
+        "waden": 1.0
+      }
+    },
+    "bauch": {
+      "name": "Bauch",
+      "synonyme": [
+        "Crunch",
+        "Crunches",
+        "Bauchmaschine",
+        "Bauchpresse",
+        "Beinheben"
+      ],
+      "muskeln": {
+        "bauch": 1.0
+      }
+    },
+    "pulldown": {
+      "name": "Latzug",
+      "synonyme": [
+        "Pulldown",
+        "Lat Pulldown",
+        "Latziehen"
+      ],
+      "muskeln": {
+        "ruecken": 1.0,
+        "bizeps": 0.5
+      }
+    },
+    "rudern": {
+      "name": "Rudern",
+      "synonyme": [
+        "Row",
+        "Rows",
+        "Cable Row",
+        "Kabelrudern"
+      ],
+      "muskeln": {
+        "ruecken": 1.0,
+        "bizeps": 0.5,
+        "schulter_hinten": 0.5
+      }
+    },
+    "ez_curl": {
+      "name": "EZ-Curl",
+      "synonyme": [
+        "EZ Curl",
+        "SZ-Curl",
+        "SZ Curl",
+        "Curl"
+      ],
+      "muskeln": {
+        "bizeps": 1.0
+      }
+    },
+    "hammer_curl": {
+      "name": "Hammer-Curl",
+      "synonyme": [
+        "Hammer Curl",
+        "Hammercurl",
+        "Hammer"
+      ],
+      "muskeln": {
+        "bizeps": 1.0,
+        "unterarme": 0.5
+      }
+    },
+    "spider_curl": {
+      "name": "Spider-Curl",
+      "synonyme": [
+        "Spider Curl",
+        "Spidercurl",
+        "Spider"
+      ],
+      "muskeln": {
+        "bizeps": 1.0
+      }
+    },
+    "shrugs": {
+      "name": "Shrugs",
+      "synonyme": [
+        "Schulterheben",
+        "Shrug"
+      ],
+      "muskeln": {
+        "trapez": 1.0
+      }
+    },
+    "seitheben": {
+      "name": "Seitheben",
+      "synonyme": [
+        "Lateral Raise",
+        "Lateral Raises",
+        "Seitenheben"
+      ],
+      "muskeln": {
+        "schulter_seitlich": 1.0
+      }
+    },
+    "cable_cross": {
+      "name": "Cable Cross",
+      "synonyme": [
+        "Cable Crossover",
+        "Kabelziehen",
+        "Kabel Brust"
+      ],
+      "muskeln": {
+        "brust": 1.0,
+        "schulter_vorne": 0.25
+      }
+    },
+    "schulterpresse": {
+      "name": "Schulterpresse",
+      "synonyme": [
+        "Shoulder Press",
+        "Schulterdrücken",
+        "Military Press"
+      ],
+      "muskeln": {
+        "schulter_vorne": 1.0,
+        "schulter_seitlich": 0.5,
+        "trizeps": 0.5
+      }
+    },
+    "pushdown": {
+      "name": "Pushdown",
+      "synonyme": [
+        "Pushdowns",
+        "Trizepsdrücken",
+        "Trizeps Pushdown"
+      ],
+      "muskeln": {
+        "trizeps": 1.0
+      }
+    },
+    "overhead_trizeps": {
+      "name": "Trizepsstrecken über Kopf (Kabel)",
+      "synonyme": [
+        "Overhead",
+        "Overhead Kabel",
+        "Overhead Extension",
+        "Trizepsstrecken über Kopf",
+        "Trizepsstrecken"
+      ],
+      "muskeln": {
+        "trizeps": 1.0
+      }
+    },
+    "bankdruecken": {
+      "name": "Bankdrücken",
+      "synonyme": [
+        "Bench",
+        "Bench Press",
+        "Bankdruecken"
+      ],
+      "muskeln": {
+        "brust": 1.0,
+        "trizeps": 0.5,
+        "schulter_vorne": 0.5
+      }
+    },
+    "butterfly": {
+      "name": "Butterfly",
+      "synonyme": [
+        "Pec Deck",
+        "Flys",
+        "Flyes"
+      ],
+      "muskeln": {
+        "brust": 1.0
+      }
+    }
+  }
+}

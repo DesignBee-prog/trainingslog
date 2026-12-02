@@ -117,3 +117,34 @@ button:disabled { opacity: 0.45; }
 .meldung { margin: 8px 0 0; font-size: 0.9rem; min-height: 1.2em; }
 .meldung.ok { color: var(--gruen); }
 .meldung.fehler { color: var(--rot); }
+
+/* ---------- Übersicht ---------- */
+:root {
+  /* Wochen-Verlauf: alt hell -> aktuell kräftig (geprüft, ordinal) */
+  --woche-1: #84b9f3; --woche-2: #519ced; --woche-3: #257de0; --woche-4: #1757ac;
+  --gitter: #eceef1;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --woche-1: #1757ac; --woche-2: #257de0; --woche-3: #519ced; --woche-4: #84b9f3;
+    --gitter: #262b31;
+  }
+}
+.wochentitel { margin: 4px 4px 8px; color: var(--leise); font-size: 0.9rem; }
+.kacheln { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+@media (min-width: 600px) { .kacheln { grid-template-columns: repeat(4, 1fr); } }
+.kachel { background: var(--karte); border-radius: var(--radius); padding: 12px; }
+.kachel .titel { font-size: 0.8rem; color: var(--leise); }
+.kachel .wert { font-size: 1.6rem; font-weight: 600; font-variant-numeric: tabular-nums; margin: 2px 0; }
+.kachel .einheit { font-size: 0.9rem; font-weight: 400; color: var(--leise); margin-left: 2px; }
+.kachel .vergleich { font-size: 0.8rem; color: var(--leise); font-variant-numeric: tabular-nums; }
+
+.viz h2 { margin-bottom: 2px; }
+.legende { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 10px 0 6px; font-size: 0.8rem; color: var(--leise); }
+.legende span { display: inline-flex; align-items: center; gap: 5px; }
+.legende i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.diagramm { position: relative; }
+.tabelle summary { font-size: 0.85rem; color: var(--leise); margin-top: 8px; cursor: pointer; }
+.tabelle table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.tabelle th, .tabelle td { padding: 4px 6px; border-bottom: 1px solid var(--linie); text-align: right; }
+.tabelle th:first-child, .tabelle td:first-child { text-align: left; }

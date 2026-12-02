@@ -33,6 +33,22 @@
       <p id="meldung" class="meldung" aria-live="polite"></p>
     </section>
 
+    <section id="uebersicht" class="uebersicht" hidden>
+      <p id="wochentitel" class="wochentitel"></p>
+      <div id="kacheln" class="kacheln"></div>
+
+      <div class="karte viz">
+        <h2>Harte Sätze pro Muskelgruppe</h2>
+        <p class="leise">Nur Hauptmuskel, letzte 4 Wochen</p>
+        <div id="satz-legende" class="legende"></div>
+        <div id="satz-rahmen" class="diagramm"><canvas id="satz-diagramm" role="img"></canvas></div>
+        <details class="tabelle">
+          <summary>Als Tabelle</summary>
+          <div id="satz-tabelle"></div>
+        </details>
+      </div>
+    </section>
+
     <section class="karte">
       <div class="kopfzeile">
         <h2>Daten</h2>
@@ -46,6 +62,7 @@
     </section>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.js"></script>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>

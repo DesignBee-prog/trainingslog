@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parse } from '../js/parser.js';
-import { wochenStart, harteSaetze } from '../js/kennzahlen.js';
+import { wochenStart, harteSaetze, e1rm, wochenUebersicht } from '../js/kennzahlen.js';
 
 const mapping = JSON.parse(readFileSync(new URL('../data/mapping.json', import.meta.url)));
 
@@ -30,4 +30,34 @@ test('Mindestanteil 0.5: Nebenmuskeln zählen mit', () => {
   const m = { ...mapping, satzzaehlung: { mindestanteil: 0.5 } };
   const { tage } = parse(`## 2026-11-24\nPulldown 55 12,10,9`, m);
   assert.deepEqual(harteSaetze(tage, m)['2026-11-23'], { ruecken: 3, bizeps: 3 });
+});
+
+test('Epley', () => {
+  assert.equal(e1rm(100, 1), 100);
+  assert.equal(e1rm(60, 10), 80);
+  assert.equal(e1rm(null, 15), null);
+});
+
+test('Wochenübersicht: Sätze, Tonnage, Körpergewicht, Rekorde', () => {
+  const { tage } = parse(`## 2026-11-23
+KG 79
+Squat 60 10,10
+BSS 16 10
+Bauch 15,15
+## 2026-11-26
+KG 78,5
+## 2026-11-30
+Squat 60 12,10
+BSS 16 9
+Bankdrücken 60 8`, mapping);
+  const [w1, w2] = wochenUebersicht(tage, mapping);
+  assert.equal(w1.start, '2026-11-23');
+  assert.equal(w1.saetze, 5);
+  assert.equal(w1.tonnage, 60 * 20 + 2 * 16 * 10); // BSS einbeinig doppelt, Bauch 0
+  assert.equal(w1.koerpergewicht, 78.5);           // letzter Wert der Woche
+  assert.deepEqual(w1.rekorde, []);                // erste Woche: nichts zu schlagen
+  assert.equal(w2.koerpergewicht, null);
+  // Squat 60×12 > 60×10 -> Rekord. BSS schlechter, Bankdrücken neu -> kein Rekord
+  assert.deepEqual(w2.rekorde.map((r) => r.id), ['squat']);
+  assert.deepEqual(w2.muskeln, { quadrizeps: 3, brust: 1 });
 });

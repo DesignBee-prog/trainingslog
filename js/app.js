@@ -1,4 +1,6 @@
 import { parse, buildIndex } from './parser.js';
+import { wochenUebersicht } from './kennzahlen.js';
+import { zeichneUebersicht } from './uebersicht.js';
 
 const SPEICHER_KEY = 'trainingslog.daten.v1';
 const ENTWURF_KEY = 'trainingslog.entwurf';
@@ -7,6 +9,10 @@ const $ = (id) => document.getElementById(id);
 const el = {
   eingabe: $('eingabe'), vorschau: $('vorschau'), zusammenfassung: $('zusammenfassung'),
   speichern: $('speichern'), meldung: $('meldung'), beispiel: $('beispiel'),
+  uebersicht: {
+    bereich: $('uebersicht'), wochentitel: $('wochentitel'), kacheln: $('kacheln'),
+    legende: $('satz-legende'), rahmen: $('satz-rahmen'), canvas: $('satz-diagramm'), tabelle: $('satz-tabelle'),
+  },
   export: $('export'), import: $('import'), datei: $('datei'), bestand: $('bestand'),
 };
 
@@ -29,6 +35,7 @@ function sichern() {
   daten.tage.sort((a, b) => a.datum.localeCompare(b.datum));
   localStorage.setItem(SPEICHER_KEY, JSON.stringify(daten));
   zeigeBestand();
+  zeichneUebersicht(wochenUebersicht(daten.tage, mapping), mapping, el.uebersicht);
 }
 
 function zeigeBestand() {
@@ -222,6 +229,9 @@ async function start() {
   if (idx.konflikte.length) console.warn('Mapping-Konflikte:', idx.konflikte);
   daten = ladeDaten();
   zeigeBestand();
+  const zeichne = () => zeichneUebersicht(wochenUebersicht(daten.tage, mapping), mapping, el.uebersicht);
+  zeichne();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', zeichne);
 
   el.eingabe.value = localStorage.getItem(ENTWURF_KEY) ?? '';
   let timer;

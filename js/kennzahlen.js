@@ -30,3 +30,65 @@ export function harteSaetze(tage, mapping) {
   }
   return proWoche;
 }
+
+/** Geschätztes 1RM nach Epley. Ohne Gewicht (Körpergewicht) kein Wert. */
+export function e1rm(gewicht, wdh) {
+  if (gewicht === null || gewicht === undefined || wdh <= 0) return null;
+  return wdh === 1 ? gewicht : gewicht * (1 + wdh / 30);
+}
+
+/** Bestes geschätztes 1RM einer Übung an einem Tag (über alle Sätze). */
+function bestesE1rm(u) {
+  return Math.max(...u.wdh.map((w) => e1rm(u.gewicht, w) ?? -Infinity));
+}
+
+/**
+ * Eine Zeile pro Woche (aufsteigend), mit allem, was Kacheln und
+ * Diagramme brauchen.
+ *   start          Montag der Woche
+ *   saetze         alle Sätze der Woche
+ *   tonnage        kg × Wdh., einbeinig doppelt, ohne Gewicht = 0
+ *   koerpergewicht letzter Wert der Woche oder null
+ *   rekorde        [{ id, e1rm, vorher, datum }] – nur wenn die Übung
+ *                  schon früher vorkam und das alte Bestes übertroffen ist
+ *   muskeln        harte Sätze pro Muskelgruppe
+ */
+export function wochenUebersicht(tage, mapping) {
+  const muskeln = harteSaetze(tage, mapping);
+  const wochen = new Map();
+  for (const t of [...tage].sort((a, b) => a.datum.localeCompare(b.datum))) {
+    const start = wochenStart(t.datum);
+    if (!wochen.has(start)) {
+      wochen.set(start, { start, saetze: 0, tonnage: 0, koerpergewicht: null, tage: [], muskeln: muskeln[start] ?? {} });
+    }
+    const w = wochen.get(start);
+    w.tage.push(t);
+    if (t.koerpergewicht != null) w.koerpergewicht = t.koerpergewicht;
+    for (const u of t.uebungen) {
+      const faktor = mapping.uebungen[u.id]?.einbeinig ? 2 : 1;
+      w.saetze += u.wdh.length;
+      if (u.gewicht != null) w.tonnage += faktor * u.gewicht * u.wdh.reduce((a, b) => a + b, 0);
+    }
+  }
+
+  const bestes = new Map(); // id -> bestes e1RM aller früheren Wochen
+  const liste = [...wochen.values()];
+  for (const w of liste) {
+    const dieseWoche = new Map(); // id -> { e1rm, datum }
+    for (const t of w.tage) {
+      for (const u of t.uebungen) {
+        const v = bestesE1rm(u);
+        if (v === -Infinity) continue;
+        if (!dieseWoche.has(u.id) || v > dieseWoche.get(u.id).e1rm) dieseWoche.set(u.id, { e1rm: v, datum: t.datum });
+      }
+    }
+    w.rekorde = [];
+    for (const [id, { e1rm: v, datum }] of dieseWoche) {
+      const alt = bestes.get(id);
+      if (alt !== undefined && v > alt + 1e-9) w.rekorde.push({ id, e1rm: v, vorher: alt, datum });
+      if (alt === undefined || v > alt) bestes.set(id, v);
+    }
+    delete w.tage;
+  }
+  return liste;
+}

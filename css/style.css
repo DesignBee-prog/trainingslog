@@ -148,3 +148,10 @@ button:disabled { opacity: 0.45; }
 .tabelle table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 6px; font-variant-numeric: tabular-nums; }
 .tabelle th, .tabelle td { padding: 4px 6px; border-bottom: 1px solid var(--linie); text-align: right; }
 .tabelle th:first-child, .tabelle td:first-child { text-align: left; }
+
+/* Anleitung */
+.anleitung summary { font-weight: 600; cursor: pointer; }
+.anleitung ol { padding-left: 1.3em; margin: 10px 0; }
+.anleitung li { margin-bottom: 4px; }
+.anleitung p { margin: 8px 0; font-size: 0.92rem; }
+.anleitung pre { background: var(--bg); border-radius: 8px; padding: 8px 10px; font-size: 0.85rem; overflow-x: auto; margin: 6px 0; }

@@ -1,3 +1,4 @@
+import { istKlein, ampel } from './kennzahlen.js';
 import { figurSVG, waermeSVG } from './figur.js';
 
 // Kacheln und Balkendiagramm. Bekommt fertig berechnete Wochen
@@ -199,14 +200,47 @@ function zeichneWaerme(wochen, mapping, el) {
   male();
 }
 
+// ---------- Progressions-Ampel ----------
+
+const TAG_KURZ = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+const STATUS = {
+  gruen: { text: 'erhöhen', icon: '↑', rang: 0 },
+  rot: { text: 'prüfen', icon: '!', rang: 1 },
+  gelb: { text: 'weiter', icon: '→', rang: 2 },
+  grau: { text: 'halten', icon: '–', rang: 3 },
+};
+
+function zeichneAmpel(tage, mapping, el) {
+  const liste = ampel(tage, mapping).sort((a, b) =>
+    STATUS[a.status].rang - STATUS[b.status].rang || ((a.tagNr + 6) % 7) - ((b.tagNr + 6) % 7));
+  const anzahl = (s) => liste.filter((a) => a.status === s).length;
+  el.zusammenfassung.innerHTML = ['gruen', 'rot', 'gelb', 'grau']
+    .filter((s) => anzahl(s))
+    .map((s) => `<span class="st-${s}"><b>${anzahl(s)}</b> ${STATUS[s].text}</span>`).join('');
+  const zeile = (a) => {
+    const s = STATUS[a.status];
+    return `<div class="ampel-zeile">
+      <span class="pille st-${a.status}"><span aria-hidden="true">${s.icon}</span>${s.text}</span>
+      <span class="ampel-name">${mapping.uebungen[a.id].name}
+        <small>${TAG_KURZ[a.tagNr]} · ${zahl(a.gewicht, a.gewicht % 1 ? 1 : 0)} kg × ${a.wdh.join(', ')}</small></span>
+      <span class="ampel-grund">${a.status === 'gruen' ? '' : a.grund}</span>
+    </div>`;
+  };
+  const wichtig = liste.filter((a) => a.status === 'gruen' || a.status === 'rot');
+  const rest = liste.filter((a) => a.status === 'gelb' || a.status === 'grau');
+  el.liste.innerHTML = (wichtig.length ? wichtig.map(zeile).join('') : '<p class="leise">Diese Woche nichts zu erhöhen oder zu prüfen.</p>') +
+    (rest.length ? `<details class="ampel-rest"><summary>${rest.length} weitere Übungen</summary>${rest.map(zeile).join('')}</details>` : '');
+}
+
 let letzte = null; // für das Nachzeichnen beim Aufklappen
 
-export function zeichneUebersicht(wochen, mapping, el) {
+export function zeichneUebersicht(wochen, mapping, el, tage = []) {
   el.bereich.hidden = wochen.length === 0;
   if (!wochen.length) return;
   letzte = { wochen, mapping, el };
   zeichneKacheln(wochen, el);
   zeichneWaerme(wochen, mapping, el.waerme);
+  zeichneAmpel(tage, mapping, el.ampel);
   if (typeof Chart === 'undefined') {
     el.rahmen.textContent = 'Chart.js wurde nicht geladen (offline?).';
     return;
@@ -373,7 +407,7 @@ function zeichneE1rm(wochen, mapping, el) {
     ${auswahl.map(({ id, slot }) => {
       const t = trend(wochen.map((w) => w.bestE1rm[id] ?? null));
       const plus = t.anzahl > 1 ? `${t.plus >= 0 ? '+' : '−'}${zahl(Math.abs(t.plus), 1)} kg` : '–';
-      const stagniert = t.seit >= 3 ? `<span class="hinweis">⚠ seit ${t.seit} Wochen kein neues Bestes</span>` : '';
+      const stagniert = t.seit >= 3 && !istKlein(id, mapping) ? `<span class="hinweis">⚠ seit ${t.seit} Wochen kein neues Bestes</span>` : '';
       return `<tr><td><i style="background:${farbe[slot]}"></i>${name(id)}${stagniert}</td>
         <td>${zahl(t.jetzt, 1)} kg</td><td>${plus}</td></tr>`;
     }).join('')}</tbody></table>` : '<p class="leise">Oben eine Übung antippen.</p>';

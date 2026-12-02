@@ -62,6 +62,13 @@
     "mindestanteil": 1.0,
     "erklaerung": "Ein Satz zählt nur für Muskeln mit Anteil >= mindestanteil. 1.0 = nur Hauptmuskel. Auf 0.5 setzen, damit Nebenmuskeln mitzählen."
   },
+  "kleine_muskeln": [
+    "schulter_seitlich",
+    "schulter_hinten",
+    "bizeps",
+    "trizeps",
+    "unterarme"
+  ],
   "koerpergewicht_schluessel": [
     "KG",
     "Körpergewicht",

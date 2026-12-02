@@ -66,3 +66,46 @@ Bankdrücken 60 8`, mapping);
   assert.equal(w2.bestE1rm.squat, 60 * (1 + 12 / 30));
   assert.equal(w1.bestE1rm.bauch, undefined); // ohne Gewicht kein 1RM
 });
+
+import { ampel, istKlein } from '../js/kennzahlen.js';
+
+test('istKlein', () => {
+  assert.equal(istKlein('cable_cross', mapping), true);
+  assert.equal(istKlein('ez_curl', mapping), true);
+  assert.equal(istKlein('squat', mapping), false);
+  assert.equal(istKlein('bankdruecken', mapping), false);
+});
+
+test('Ampel je Übung und Wochentag', () => {
+  const { tage } = parse(`## 2026-11-16
+Squat 70 9,8
+Bench 59 7,5
+Cable Cross 5.7 10,10
+## 2026-11-23
+Squat 70 10,9
+Bench 59 7,5
+Cable Cross 5.7 10,10
+Butterfly 79 12,12
+## 2026-11-28
+Bench 66 7,6
+## 2026-11-30
+Squat 70 12,12,12
+Bench 59 7,4
+Cable Cross 5.7 10,9
+Butterfly 82 10,9
+Pulldown 73 11,9
+## 2026-12-05
+Bench 66 7,6`, mapping);
+  const a = Object.fromEntries(ampel(tage, mapping).map((x) => [x.key, [x.status, x.grund]]));
+  assert.deepEqual(a['1|squat'], ['gruen', 'alle Sätze ≥ 12']);
+  assert.deepEqual(a['1|bankdruecken'], ['rot', '-1 Wdh.']);        // Montag: weniger
+  assert.deepEqual(a['6|bankdruecken'], ['grau', 'gehalten']);      // Samstag: nur 2 Einheiten, gleich
+  assert.deepEqual(a['1|cable_cross'], ['grau', 'gehalten']);       // klein: weniger, aber nie rot
+  assert.deepEqual(a['1|butterfly'], ['gelb', 'neues Gewicht']);
+  assert.deepEqual(a['1|pulldown'], ['grau', 'erste Einheit']);
+});
+
+test('Ampel rot: seit zwei Einheiten keine Steigerung (großer Muskel)', () => {
+  const { tage } = parse(`## 2026-11-16\nSquat 70 10,9\n## 2026-11-23\nSquat 70 10,8\n## 2026-11-30\nSquat 70 10,9`, mapping);
+  assert.deepEqual(ampel(tage, mapping).map((x) => x.status), ['rot']);
+});

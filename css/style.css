@@ -249,3 +249,21 @@ i.s3 { background: var(--h3); } i.s4 { background: var(--h4); } i.s5 { backgroun
 .zeile-m .d { font-size: 0.72rem; color: var(--leise); min-width: 2.2em; text-align: right; }
 .zeile-m.aktiv .name { font-weight: 600; }
 .verlauf > summary { font-size: 0.85rem; color: var(--leise); margin-top: 12px; cursor: pointer; }
+
+/* ---------- Progressions-Ampel (Statusfarben, immer mit Symbol und Text) ---------- */
+:root { --st-gruen: #0aac23; --st-gelb: #fbb315; --st-rot: #dc3c3d; --st-text-gruen: #006c10; --st-text-gelb: #8a5a00; --st-text-rot: #b42324; }
+@media (prefers-color-scheme: dark) { :root { --st-text-gruen: #5fd38a; --st-text-gelb: #f2c14e; --st-text-rot: #ff7b7b; } }
+.ampel-summe { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.85rem; margin: 10px 0 6px; color: var(--leise); }
+.ampel-summe b { font-variant-numeric: tabular-nums; }
+.ampel-summe .st-gruen b { color: var(--st-text-gruen); } .ampel-summe .st-rot b { color: var(--st-text-rot); }
+.ampel-summe .st-gelb b { color: var(--st-text-gelb); }
+.ampel-zeile { display: grid; grid-template-columns: 5.6em 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--linie); }
+.ampel-name { font-size: 0.9rem; line-height: 1.25; }
+.ampel-name small { display: block; color: var(--leise); font-size: 0.75rem; font-variant-numeric: tabular-nums; margin-top: 1px; }
+.ampel-grund { font-size: 0.75rem; color: var(--leise); text-align: right; }
+.pille { display: inline-flex; align-items: center; gap: 4px; justify-content: center; font-size: 0.75rem; font-weight: 600; padding: 3px 0; border-radius: 999px; border: 1.5px solid currentColor; }
+.pille.st-gruen { color: var(--st-text-gruen); border-color: var(--st-gruen); }
+.pille.st-gelb { color: var(--st-text-gelb); border-color: var(--st-gelb); }
+.pille.st-rot { color: var(--st-text-rot); border-color: var(--st-rot); }
+.pille.st-grau { color: var(--leise); border-color: var(--linie); font-weight: 500; }
+.ampel-rest > summary { font-size: 0.85rem; color: var(--leise); padding: 10px 0 2px; border-top: 1px solid var(--linie); cursor: pointer; }

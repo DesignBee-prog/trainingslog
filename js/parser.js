@@ -91,7 +91,7 @@ const KOPF_RE = /^(#+\s*)?(?:([\p{L}]+)\.?,?\s+)?(\d{4}-\d{1,2}-\d{1,2}|\d{1,2}\
 function zerlegeUebung(zeile) {
   let rest = zeile;
   const stern = /^\*/.test(rest);
-  rest = rest.replace(/^\*\s*/, '');
+  rest = rest.replace(/^\*\s*/, '').replace(/[↑⬆]/g, ' ').trim(); // ↑ = Hinweis aus der Vorlage
 
   let wdh = null;
   let slots = 0;

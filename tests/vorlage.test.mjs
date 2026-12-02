@@ -85,3 +85,15 @@ test('merkeAufbau: älterer Tag überschreibt nicht den neueren', () => {
   const v = merkeAufbau({ 1: { datum: '2026-12-07', label: 'NEU', roh: 'x' } }, [{ datum: '2026-11-30', label: 'ALT', roh: 'y' }]);
   assert.equal(v[1].label, 'NEU');
 });
+
+test('Grüne Ampel: Pfeil in der Vorlage, Parser ignoriert ihn', () => {
+  const { tage } = parse(`PAZARTESİ 30.11.2026 – BACAK
+Squat 70kg (12,12,13)
+Beinbeuger 45kg (12,11)`, mapping);
+  const { text } = vorlage(tage, mapping, '2026-12-07');
+  assert.match(text, /^Squat 70kg ↑ \(,,\)$/m);
+  assert.match(text, /^Beinbeuger 45kg \(,\)$/m);
+  const r = parse('PAZARTESİ 07.12.2026 – BACAK\nSquat 72.5kg ↑ (10,9,8)', mapping);
+  assert.equal(r.fehlerAnzahl, 0);
+  assert.deepEqual(r.tage[0].uebungen[0], { id: 'squat', gewicht: 72.5, wdh: [10, 9, 8] });
+});

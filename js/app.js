@@ -20,6 +20,7 @@ const el = {
     bereich: $('uebersicht'), wochentitel: $('wochentitel'), kacheln: $('kacheln'),
     waerme: { figur: $('waerme-figur'), info: $('waerme-info'), skala: $('waerme-skala'), liste: $('waerme-liste') },
     details: $('satz-details'),
+    ampel: { zusammenfassung: $('ampel-zusammenfassung'), liste: $('ampel-liste') },
     legende: $('satz-legende'), rahmen: $('satz-rahmen'), canvas: $('satz-diagramm'), tabelle: $('satz-tabelle'),
     e1rm: { chips: $('e1rm-chips'), canvas: $('e1rm-diagramm'), tabelle: $('e1rm-tabelle'), figur: $('e1rm-figur'), muskeln: $('e1rm-muskeln') },
   },
@@ -57,7 +58,7 @@ function sichern() {
   daten.tage.sort((a, b) => a.datum.localeCompare(b.datum));
   localStorage.setItem(SPEICHER_KEY, JSON.stringify(daten));
   zeigeBestand();
-  zeichneUebersicht(wochenUebersicht(daten.tage, mapping), mapping, el.uebersicht);
+  zeichneUebersicht(wochenUebersicht(daten.tage, mapping), mapping, el.uebersicht, daten.tage);
 }
 
 function zeigeBestand() {
@@ -314,7 +315,7 @@ async function start() {
   // Eingabe zugeklappt, wenn schon Daten da sind und kein Entwurf wartet
   const entwurf = localStorage.getItem(ENTWURF_KEY);
   el.eingabeKarte.open = !daten.tage.length || !!entwurf?.trim();
-  const zeichne = () => zeichneUebersicht(wochenUebersicht(daten.tage, mapping), mapping, el.uebersicht);
+  const zeichne = () => zeichneUebersicht(wochenUebersicht(daten.tage, mapping), mapping, el.uebersicht, daten.tage);
   zeichne();
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', zeichne);
 

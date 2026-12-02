@@ -96,3 +96,65 @@ export function wochenUebersicht(tage, mapping) {
   }
   return liste;
 }
+
+/** Übung für einen kleinen Muskel? (Hauptmuskel steht in "kleine_muskeln") */
+export function istKlein(id, mapping) {
+  const klein = new Set(mapping.kleine_muskeln ?? []);
+  const haupt = Object.entries(mapping.uebungen[id]?.muskeln ?? {}).filter(([, a]) => a >= 1).map(([m]) => m);
+  return haupt.length > 0 && haupt.every((m) => klein.has(m));
+}
+
+const ZIEL_WDH = 12;
+const summe = (a) => a.reduce((x, y) => x + y, 0);
+const tagNrVon = (datum) => new Date(datum + 'T00:00:00Z').getUTCDay();
+
+/**
+ * Progressions-Ampel je Übung und Wochentag (Bench am Mittwoch und Samstag
+ * sind getrennte Reihen mit eigenem Gewicht). Bewertet wird die letzte
+ * Einheit der neuesten Woche gegen die Einheit davor am selben Wochentag.
+ *   gruen  alle Sätze >= 12 -> Gewicht erhöhen
+ *   gelb   Fortschritt: neuer Bestwert bei diesem Gewicht oder höheres Gewicht
+ *   rot    nur große Muskeln: weniger Wdh. als zuletzt, oder seit zwei
+ *          Einheiten kein neuer Bestwert beim selben Gewicht
+ *   grau   gehalten (kleine Muskeln), Gewicht reduziert oder erste Einheit
+ */
+export function ampel(tage, mapping) {
+  const sortiert = [...tage].sort((a, b) => a.datum.localeCompare(b.datum));
+  if (!sortiert.length) return [];
+  const neuesteWoche = wochenStart(sortiert.at(-1).datum);
+  const reihen = new Map();
+  for (const t of sortiert) {
+    for (const u of t.uebungen) {
+      if (u.gewicht == null) continue;
+      const key = `${tagNrVon(t.datum)}|${u.id}`;
+      if (!reihen.has(key)) reihen.set(key, []);
+      reihen.get(key).push({ datum: t.datum, gewicht: u.gewicht, wdh: u.wdh });
+    }
+  }
+  const ergebnis = [];
+  for (const [key, r] of reihen) {
+    const jetzt = r.at(-1);
+    if (wochenStart(jetzt.datum) !== neuesteWoche) continue; // nicht mehr im Plan
+    const vor = r.at(-2);
+    const id = key.split('|')[1];
+    const klein = istKlein(id, mapping);
+    let status, grund;
+    if (jetzt.wdh.every((w) => w >= ZIEL_WDH)) [status, grund] = ['gruen', 'alle Sätze ≥ 12'];
+    else if (!vor) [status, grund] = ['grau', 'erste Einheit'];
+    else if (jetzt.gewicht > vor.gewicht) [status, grund] = ['gelb', 'neues Gewicht'];
+    else if (jetzt.gewicht < vor.gewicht) [status, grund] = ['grau', 'Gewicht reduziert'];
+    else {
+      // Fortschritt = neuer Bestwert bei diesem Gewicht (19 -> 18 -> 19 ist Stillstand)
+      const gleich = [];
+      for (let i = r.length - 2; i >= 0 && r[i].gewicht === jetzt.gewicht; i--) gleich.push(summe(r[i].wdh));
+      const best = Math.max(...gleich);
+      const d = summe(jetzt.wdh) - summe(vor.wdh);
+      if (summe(jetzt.wdh) > best) [status, grund] = ['gelb', `+${d} Wdh.`];
+      else if (!klein && d < 0) [status, grund] = ['rot', `${d} Wdh.`];
+      else if (!klein && gleich.length >= 2) [status, grund] = ['rot', 'seit 2 Einheiten kein Fortschritt'];
+      else [status, grund] = ['grau', 'gehalten'];
+    }
+    ergebnis.push({ key, id, tagNr: tagNrVon(jetzt.datum), datum: jetzt.datum, gewicht: jetzt.gewicht, wdh: jetzt.wdh, vorher: vor?.wdh ?? null, status, grund, klein });
+  }
+  return ergebnis;
+}

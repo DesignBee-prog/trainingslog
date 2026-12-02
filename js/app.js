@@ -23,6 +23,7 @@ const el = {
     bereich: $('uebersicht'), wochentitel: $('wochentitel'), kacheln: $('kacheln'),
     waerme: { figur: $('waerme-figur'), info: $('waerme-info'), skala: $('waerme-skala'), liste: $('waerme-liste') },
     details: $('satz-details'),
+    kg: { karte: $('kg-karte'), info: $('kg-info'), canvas: $('kg-diagramm') },
     ampel: { zusammenfassung: $('ampel-zusammenfassung'), liste: $('ampel-liste') },
     legende: $('satz-legende'), rahmen: $('satz-rahmen'), canvas: $('satz-diagramm'), tabelle: $('satz-tabelle'),
     e1rm: { chips: $('e1rm-chips'), canvas: $('e1rm-diagramm'), tabelle: $('e1rm-tabelle'), figur: $('e1rm-figur'), muskeln: $('e1rm-muskeln') },

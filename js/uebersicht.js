@@ -229,6 +229,58 @@ function zeichneAmpel(tage, mapping, el) {
     (rest.length ? `<details class="ampel-rest"><summary>${rest.length} weitere Übungen</summary>${rest.map(zeile).join('')}</details>` : '');
 }
 
+// ---------- Körpergewicht ----------
+
+let kgDiagramm = null;
+
+function zeichneKoerpergewicht(wochen, el) {
+  const punkte = wochen.filter((w) => w.koerpergewicht != null);
+  el.karte.hidden = punkte.length === 0;
+  if (!punkte.length) return;
+  const erster = punkte[0], letzter = punkte.at(-1);
+  const d = letzter.koerpergewicht - erster.koerpergewicht;
+  el.info.textContent = punkte.length < 2 ? 'Erst ein Wert eingetragen.'
+    : `${d === 0 ? '±0' : (d > 0 ? '+' : '−') + zahl(Math.abs(d), 1)} kg seit ${tm(erster.start)}`;
+
+  const f = farben();
+  const farbe = getComputedStyle(document.documentElement).getPropertyValue('--linie-1').trim();
+  if (kgDiagramm) kgDiagramm.destroy();
+  kgDiagramm = new Chart(el.canvas, {
+    type: 'line',
+    data: {
+      labels: wochen.map((w) => tm(w.start)),
+      datasets: [{
+        label: 'Körpergewicht',
+        data: wochen.map((w) => w.koerpergewicht ?? null),
+        borderColor: farbe, backgroundColor: farbe, pointBackgroundColor: farbe,
+        pointBorderColor: f.karte, pointBorderWidth: 2, pointRadius: 4, pointHoverRadius: 6,
+        borderWidth: 2, tension: 0.3, spanGaps: true,
+      }],
+    },
+    plugins: [endWert],
+    options: {
+      maintainAspectRatio: false,
+      animation: false,
+      layout: { padding: { right: 34, top: 8 } },
+      interaction: { mode: 'index', intersect: false },
+      scales: {
+        x: { ticks: { color: f.leise, font: { size: 11 }, maxRotation: 0, autoSkipPadding: 12 }, grid: { display: false }, border: { color: f.gitter } },
+        y: { grace: 1, ticks: { color: f.leise, font: { size: 11 }, maxTicksLimit: 4, callback: (v) => `${zahl(v, v % 1 ? 1 : 0)} kg` },
+          grid: { color: f.gitter }, border: { display: false } },
+      },
+      plugins: {
+        legend: { display: false },
+        endWert: { farbe: f.text, stellen: 1 },
+        tooltip: {
+          backgroundColor: f.karte, titleColor: f.text, bodyColor: f.text, borderColor: f.gitter, borderWidth: 1,
+          padding: 8, displayColors: false,
+          callbacks: { title: (it) => `Woche ${it[0].label}`, label: (it) => `${zahl(it.raw, 1)} kg` },
+        },
+      },
+    },
+  });
+}
+
 let letzte = null; // für das Nachzeichnen beim Aufklappen
 
 export function zeichneUebersicht(wochen, mapping, el, tage = []) {
@@ -251,6 +303,7 @@ export function zeichneUebersicht(wochen, mapping, el, tage = []) {
   }
   if (el.details.open) zeichneSaetze(wochen, mapping, el);
   zeichneE1rm(wochen, mapping, el.e1rm);
+  zeichneKoerpergewicht(wochen, el.kg);
 }
 
 // ---------- Geschätztes 1RM ----------
@@ -305,7 +358,7 @@ const endWert = {
       const j = d.data.findLastIndex((v) => v !== null);
       if (j < 0) return null;
       const p = chart.getDatasetMeta(i).data[j];
-      return { x: p.x + 7, y: p.y, text: zahl(d.data[j], 0) };
+      return { x: p.x + 7, y: p.y, text: zahl(d.data[j], chart.options.plugins.endWert.stellen ?? 0) };
     }).filter(Boolean).sort((a, b) => a.y - b.y);
     for (let k = 1; k < marken.length; k++) {
       if (marken[k].y - marken[k - 1].y < 13) marken[k].y = marken[k - 1].y + 13;

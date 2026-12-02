@@ -3,11 +3,13 @@ import { wochenUebersicht } from './kennzahlen.js';
 import { zeichneUebersicht } from './uebersicht.js';
 import { vorlage, vorlagenMontag, merkeAufbau } from './vorlage.js';
 import { demoText } from './demo.js';
+import { zeichneVerlauf } from './verlauf.js';
 
 // Demo-Modus (?demo): eigener Speicher, echte Daten bleiben unberührt
 const DEMO = new URLSearchParams(location.search).has('demo');
 const SPEICHER_KEY = DEMO ? 'trainingslog.demo.v1' : 'trainingslog.daten.v1';
 const ENTWURF_KEY = DEMO ? 'trainingslog.demo.entwurf' : 'trainingslog.entwurf';
+const BEARBEITE_KEY = ENTWURF_KEY + '.bearbeite'; // Datum des Tages, der gerade korrigiert wird
 
 const $ = (id) => document.getElementById(id);
 const el = {
@@ -15,7 +17,8 @@ const el = {
   speichern: $('speichern'), meldung: $('meldung'), beispiel: $('beispiel'),
   vorlageKnopf: $('vorlage-knopf'), vorlageBereich: $('vorlage-bereich'), vorlageTitel: $('vorlage-titel'),
   vorlageText: $('vorlage-text'), vorlageKopieren: $('vorlage-kopieren'), vorlageMeldung: $('vorlage-meldung'),
-  loeschen: $('loeschen'), eingabeKarte: $('eingabe-karte'), demoBanner: $('demo-banner'),
+  loeschen: $('loeschen'), verlauf: { liste: $('verlauf-liste') },
+  bearbeitenHinweis: $('bearbeiten-hinweis'), eingabeKarte: $('eingabe-karte'), demoBanner: $('demo-banner'),
   uebersicht: {
     bereich: $('uebersicht'), wochentitel: $('wochentitel'), kacheln: $('kacheln'),
     waerme: { figur: $('waerme-figur'), info: $('waerme-info'), skala: $('waerme-skala'), liste: $('waerme-liste') },
@@ -58,7 +61,50 @@ function sichern() {
   daten.tage.sort((a, b) => a.datum.localeCompare(b.datum));
   localStorage.setItem(SPEICHER_KEY, JSON.stringify(daten));
   zeigeBestand();
-  zeichneUebersicht(wochenUebersicht(daten.tage, mapping), mapping, el.uebersicht, daten.tage);
+  zeichneAlles();
+}
+
+function zeichneAlles() {
+  const wochen = wochenUebersicht(daten.tage, mapping);
+  zeichneUebersicht(wochen, mapping, el.uebersicht, daten.tage);
+  zeichneVerlauf(daten.tage, wochen, mapping, el.verlauf, { bearbeiten, loeschen: loescheTag });
+}
+
+// ---------- Verlauf: bearbeiten / löschen ----------
+
+const tagName = (iso) => `${['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][new Date(iso + 'T00:00:00Z').getUTCDay()]} ${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}`;
+
+function zeigeBearbeiten() {
+  const datum = localStorage.getItem(BEARBEITE_KEY);
+  el.bearbeitenHinweis.hidden = !datum;
+  if (datum) {
+    el.bearbeitenHinweis.innerHTML = `Du korrigierst <b>${tagName(datum)}</b>. Speichern ersetzt den Tag. ` +
+      '<button type="button" class="klein" id="bearbeiten-abbrechen">Abbrechen</button>';
+    $('bearbeiten-abbrechen').onclick = () => {
+      localStorage.removeItem(BEARBEITE_KEY);
+      el.eingabe.value = '';
+      aktualisiere();
+      zeigeBearbeiten();
+    };
+  }
+}
+
+function bearbeiten(datum) {
+  const tag = daten.tage.find((t) => t.datum === datum);
+  if (!tag) return;
+  if (el.eingabe.value.trim() && !confirm('Im Eingabefeld steht schon Text. Durch diesen Tag ersetzen?')) return;
+  el.eingabe.value = tag.roh;
+  localStorage.setItem(BEARBEITE_KEY, datum);
+  el.eingabeKarte.open = true;
+  aktualisiere();
+  zeigeBearbeiten();
+  el.eingabeKarte.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function loescheTag(datum) {
+  if (!confirm(`${tagName(datum)} löschen?`)) return;
+  daten.tage = daten.tage.filter((t) => t.datum !== datum);
+  sichern();
 }
 
 function zeigeBestand() {
@@ -156,19 +202,27 @@ function speichern() {
   if (fehlerAnzahl && !confirm(
     `${fehlerAnzahl === 1 ? '1 rote Zeile wird' : fehlerAnzahl + ' rote Zeilen werden'} NICHT gespeichert.\n\nTrotzdem speichern?`)) return;
 
+  // Beim Korrigieren: Der bearbeitete Tag wird ohne Rückfrage ersetzt –
+  // auch wenn das Datum im Kopf geändert wurde (dann fällt der alte weg).
+  const bearbeitet = localStorage.getItem(BEARBEITE_KEY);
   const vorhanden = new Set(daten.tage.map((t) => t.datum));
   const ueberschrieben = tage.filter((t) => vorhanden.has(t.datum)).map((t) => t.datum);
-  if (ueberschrieben.length && !confirm(
-    `Diese Tage gibt es schon und werden ersetzt:\n${ueberschrieben.join('\n')}\n\nWeiter?`)) return;
+  const nachfragen = ueberschrieben.filter((d) => d !== bearbeitet);
+  if (nachfragen.length && !confirm(
+    `Diese Tage gibt es schon und werden ersetzt:\n${nachfragen.map(tagName).join('\n')}\n\nWeiter?`)) return;
+  const alterWeg = bearbeitet && !tage.some((t) => t.datum === bearbeitet);
+  if (alterWeg && !confirm(`Das Datum wurde geändert. ${tagName(bearbeitet)} wird gelöscht und durch ${tage.map((t) => tagName(t.datum)).join(', ')} ersetzt.\n\nWeiter?`)) return;
 
   const neu = new Map(tage.map((t) => [t.datum, t]));
-  daten.tage = [...daten.tage.filter((t) => !neu.has(t.datum)), ...neu.values()];
+  daten.tage = [...daten.tage.filter((t) => !neu.has(t.datum) && !(alterWeg && t.datum === bearbeitet)), ...neu.values()];
+  localStorage.removeItem(BEARBEITE_KEY);
   daten.vorlagen = merkeAufbau(daten.vorlagen, ergebnis.alleTage);
   sichern();
 
   el.eingabe.value = '';
   localStorage.removeItem(ENTWURF_KEY);
   aktualisiere();
+  zeigeBearbeiten();
   el.meldung.className = 'meldung ok';
   el.meldung.textContent = `${zahl(tage.length, 'Tag', 'Tage')} gespeichert` +
     (ueberschrieben.length ? `, davon ${ueberschrieben.length} ersetzt.` : '.');
@@ -247,7 +301,9 @@ function allesLoeschen() {
   if (!daten.tage.length) return;
   if (!confirm(`Alle ${daten.tage.length} gespeicherten Tage löschen?\n\nDas lässt sich nur mit einer Sicherung rückgängig machen.`)) return;
   daten = { version: 1, tage: [], vorlagen: {} };
+  localStorage.removeItem(BEARBEITE_KEY);
   sichern();
+  zeigeBearbeiten();
   el.meldung.className = 'meldung ok';
   el.meldung.textContent = 'Alle Daten gelöscht.';
 }
@@ -315,9 +371,9 @@ async function start() {
   // Eingabe zugeklappt, wenn schon Daten da sind und kein Entwurf wartet
   const entwurf = localStorage.getItem(ENTWURF_KEY);
   el.eingabeKarte.open = !daten.tage.length || !!entwurf?.trim();
-  const zeichne = () => zeichneUebersicht(wochenUebersicht(daten.tage, mapping), mapping, el.uebersicht, daten.tage);
-  zeichne();
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', zeichne);
+  zeichneAlles();
+  zeigeBearbeiten();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', zeichneAlles);
 
   el.eingabe.value = localStorage.getItem(ENTWURF_KEY) ?? '';
   let timer;

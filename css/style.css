@@ -267,3 +267,25 @@ i.s3 { background: var(--h3); } i.s4 { background: var(--h4); } i.s5 { backgroun
 .pille.st-rot { color: var(--st-text-rot); border-color: var(--st-rot); }
 .pille.st-grau { color: var(--leise); border-color: var(--linie); font-weight: 500; }
 .ampel-rest > summary { font-size: 0.85rem; color: var(--leise); padding: 10px 0 2px; border-top: 1px solid var(--linie); cursor: pointer; }
+
+/* ---------- Verlauf ---------- */
+.verlauf-liste { margin-top: 8px; }
+.vwoche { border-top: 1px solid var(--linie); }
+.vwoche > summary { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 11px 0; cursor: pointer; list-style: none; font-variant-numeric: tabular-nums; }
+.vwoche > summary::-webkit-details-marker { display: none; }
+.vwoche > summary::before { content: '›'; color: var(--leise); margin-right: 8px; display: inline-block; transition: transform 0.15s; }
+.vwoche[open] > summary::before { transform: rotate(90deg); }
+.vwoche > summary > span:first-of-type { flex: 1; font-weight: 500; }
+.vwoche > summary .leise { font-size: 0.8rem; }
+.vtag { background: var(--bg); border-radius: 10px; padding: 10px 12px; margin: 0 0 8px; }
+.vtag-kopf { display: flex; justify-content: space-between; font-size: 0.9rem; }
+.vtag-kopf .leise { font-size: 0.8rem; }
+.vtag ul { list-style: none; margin: 6px 0 8px; padding: 0; font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+.vtag li { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0; color: var(--leise); }
+.vtag li span:first-child { color: var(--text); }
+.vtag-knoepfe { display: flex; gap: 6px; justify-content: flex-end; }
+.vtag-knoepfe .gefahr { margin-top: 0; }
+.bearbeiten-hinweis { background: var(--gelb-bg); color: var(--gelb); border-radius: 8px; padding: 8px 10px; font-size: 0.85rem; margin-bottom: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.bearbeiten-hinweis[hidden] { display: none; }
+.bearbeiten-hinweis button { margin-left: auto; }
+.vtag li span:last-child { white-space: nowrap; }

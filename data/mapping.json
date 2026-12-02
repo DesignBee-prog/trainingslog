@@ -273,7 +273,8 @@
       "muskeln": {
         "brust": 1.0,
         "schulter_vorne": 0.25
-      }
+      },
+      "pro_seite": true
     },
     "schulterpresse": {
       "name": "Schulterpresse",

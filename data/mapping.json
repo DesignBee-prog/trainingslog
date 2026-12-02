@@ -264,15 +264,16 @@
       "pro_seite": true
     },
     "cable_cross": {
-      "name": "Cable Cross",
+      "name": "Cable Cross (hintere Schulter)",
       "synonyme": [
         "Cable Crossover",
-        "Kabelziehen",
-        "Kabel Brust"
+        "Reverse Cable Cross",
+        "Reverse Fly Kabel",
+        "Kabelziehen"
       ],
       "muskeln": {
-        "brust": 1.0,
-        "schulter_vorne": 0.25
+        "schulter_hinten": 1.0,
+        "ruecken": 0.5
       },
       "pro_seite": true
     },

@@ -94,9 +94,9 @@
   ],
   "uebungen": {
     "squat": {
-      "name": "Kniebeuge",
+      "name": "Squat",
       "synonyme": [
-        "Squat",
+        "Kniebeuge",
         "Squats",
         "Kniebeugen",
         "Back Squat"
@@ -107,8 +107,9 @@
       }
     },
     "beinstrecker_einbeinig": {
-      "name": "Beinstrecker einbeinig",
+      "name": "Beinstrecker sgl.",
       "synonyme": [
+        "Beinstrecker einbeinig",
         "Leg Extension einbeinig",
         "Beinstrecker 1-beinig",
         "Beinstrecker single",
@@ -154,26 +155,25 @@
       }
     },
     "wadenheben": {
-      "name": "Wadenheben",
+      "name": "CalfRaise",
       "synonyme": [
+        "Wadenheben",
         "Calf Raise",
         "Calf Raises",
-        "Waden",
-        "CalfRaise"
+        "Waden"
       ],
       "muskeln": {
         "waden": 1.0
       }
     },
     "bauch": {
-      "name": "Bauchmaschine",
+      "name": "Bauch Maschine",
       "synonyme": [
         "Crunch",
         "Crunches",
         "Bauchmaschine",
         "Bauchpresse",
         "Beinheben",
-        "Bauch Maschine",
         "Bauch"
       ],
       "muskeln": {
@@ -181,9 +181,9 @@
       }
     },
     "pulldown": {
-      "name": "Latzug",
+      "name": "Pulldown",
       "synonyme": [
-        "Pulldown",
+        "Latzug",
         "Lat Pulldown",
         "Latziehen"
       ],
@@ -193,9 +193,9 @@
       }
     },
     "rudern": {
-      "name": "Rudern",
+      "name": "Row",
       "synonyme": [
-        "Row",
+        "Rudern",
         "Rows",
         "Cable Row",
         "Kabelrudern"
@@ -207,13 +207,13 @@
       }
     },
     "ez_curl": {
-      "name": "EZ-Curl",
+      "name": "Biceps EZ Curl",
       "synonyme": [
+        "EZ-Curl",
         "EZ Curl",
         "SZ-Curl",
         "SZ Curl",
         "Curl",
-        "Biceps EZ Curl",
         "Bizeps EZ Curl"
       ],
       "muskeln": {
@@ -221,10 +221,10 @@
       }
     },
     "hammer_curl": {
-      "name": "Hammer-Curl",
+      "name": "HammerCurl",
       "synonyme": [
+        "Hammer-Curl",
         "Hammer Curl",
-        "Hammercurl",
         "Hammer"
       ],
       "muskeln": {
@@ -234,10 +234,10 @@
       "pro_seite": true
     },
     "spider_curl": {
-      "name": "Spider-Curl",
+      "name": "SpiderCurl",
       "synonyme": [
+        "Spider-Curl",
         "Spider Curl",
-        "Spidercurl",
         "Spider"
       ],
       "muskeln": {
@@ -256,12 +256,12 @@
       }
     },
     "seitheben": {
-      "name": "Seitheben",
+      "name": "Lateral raise cable",
       "synonyme": [
+        "Seitheben",
         "Lateral Raise",
         "Lateral Raises",
         "Seitenheben",
-        "Lateral raise cable",
         "Lateral Raise Kabel",
         "Seitheben Kabel"
       ],
@@ -271,8 +271,9 @@
       "pro_seite": true
     },
     "cable_cross": {
-      "name": "Cable Cross (hintere Schulter)",
+      "name": "Cable Cross",
       "synonyme": [
+        "Cable Cross (hintere Schulter)",
         "Cable Crossover",
         "Reverse Cable Cross",
         "Reverse Fly Kabel",
@@ -285,12 +286,12 @@
       "pro_seite": true
     },
     "schulterpresse": {
-      "name": "Schulterpresse",
+      "name": "Omuz Press",
       "synonyme": [
+        "Schulterpresse",
         "Shoulder Press",
         "Schulterdrücken",
-        "Military Press",
-        "Omuz Press"
+        "Military Press"
       ],
       "muskeln": {
         "schulter_vorne": 1.0,
@@ -299,21 +300,21 @@
       }
     },
     "pushdown": {
-      "name": "Pushdown",
+      "name": "Push-Downs",
       "synonyme": [
+        "Pushdown",
         "Pushdowns",
         "Trizepsdrücken",
-        "Trizeps Pushdown",
-        "Push-Downs"
+        "Trizeps Pushdown"
       ],
       "muskeln": {
         "trizeps": 1.0
       }
     },
     "overhead_trizeps": {
-      "name": "Trizepsstrecken über Kopf einarmig (Kabel)",
+      "name": "One hand overhead",
       "synonyme": [
-        "One hand overhead",
+        "Trizepsstrecken über Kopf einarmig (Kabel)",
         "Overhead",
         "Overhead Kabel",
         "Overhead Extension",
@@ -326,9 +327,9 @@
       }
     },
     "bankdruecken": {
-      "name": "Bankdrücken",
+      "name": "Bench",
       "synonyme": [
-        "Bench",
+        "Bankdrücken",
         "Bench Press",
         "Bankdruecken"
       ],

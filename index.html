@@ -20,17 +20,58 @@
     </div>
     <h1>Trainingslog</h1>
 
+    <section class="karte woche" id="eingabe-karte">
+      <div class="aktionen">
+        <button type="button" id="einfuegen" class="aktion">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM12 10v7M9 14l3 3 3-3"/></svg>
+          <span class="aktion-titel">Woche einfügen</span>
+          <span class="aktion-text">aus Notizen kopiert</span>
+        </button>
+        <button type="button" id="vorlage-knopf" class="aktion">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg>
+          <span class="aktion-titel" id="vorlage-knopf-titel">Vorlage kopieren</span>
+          <span class="aktion-text" id="vorlage-knopf-text"></span>
+        </button>
+      </div>
+      <div class="nebenlinks">
+        <button type="button" id="vorlage-ansehen" class="link">Vorlage ansehen</button>
+        <button type="button" id="selbst-tippen" class="link">Selbst tippen</button>
+      </div>
+      <p id="meldung" class="meldung" aria-live="polite"></p>
+
+      <div id="vorlage-bereich" class="vorlage" hidden>
+        <h3 id="vorlage-titel"></h3>
+        <textarea id="vorlage-text" readonly autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+      </div>
+
+      <div id="editor" class="editor" hidden>
+        <div id="bearbeiten-hinweis" class="bearbeiten-hinweis" hidden></div>
+        <div id="zusammenfassung" class="zusammenfassung" aria-live="polite"></div>
+        <div class="editor-knoepfe">
+          <button type="button" id="verwerfen">Verwerfen</button>
+          <button type="button" id="speichern" class="haupt" disabled>Speichern</button>
+        </div>
+        <div id="vorschau" class="vorschau"></div>
+        <details id="text-details" class="text-details">
+          <summary>Text ändern</summary>
+          <textarea id="eingabe" rows="12"
+            autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"
+            placeholder="PAZARTESİ 30.11.2026 – BACAK KARIN&#10;KG 78,5&#10;Squat 70kg (9,8,6)&#10;Beinbeuger 45kg (12,12)"></textarea>
+        </details>
+      </div>
+    </section>
+
     <details class="karte anleitung">
       <summary>So geht's</summary>
       <p><b>Sonntag – neue Woche vorbereiten</b></p>
       <ol>
-        <li>„Vorlage“ tippen. Die Woche ab Montag wird kopiert: richtige Daten, deine Übungen, Gewichte von letzter Woche, leere Klammern für die Wiederholungen. Dahinter stehen die Wiederholungen der letzten Woche als Ziel in [eckigen Klammern], ↑ heißt: Gewicht erhöhen.</li>
+        <li>„Vorlage kopieren“ tippen. Die nächste Woche liegt dann in der Zwischenablage: richtige Daten, deine Übungen, Gewichte von letzter Woche, leere Klammern für die Wiederholungen. Dahinter stehen die Wiederholungen der letzten Woche als Ziel in [eckigen Klammern], ↑ heißt: Gewicht erhöhen.</li>
         <li>In Apple Notizen eine neue Notiz anlegen und einfügen.</li>
       </ol>
       <p><b>Unter der Woche</b> im Studio nur in Notizen arbeiten: Wiederholungen in die Klammern, Gewicht anpassen, wenn es sich ändert.</p>
       <p><b>Sonntag – Woche eintragen</b></p>
       <ol>
-        <li>Die ganze Notiz kopieren und unten einfügen.</li>
+        <li>In Notizen alles auswählen und kopieren. In der App „Woche einfügen“ tippen (iPhone fragt einmal „Einfügen“).</li>
         <li>Vorschau prüfen. <b>Rot</b>: nicht verstanden, korrigieren. <b>Gelb</b>: verstanden, aber prüfen. <b>Grau</b>: leer, wird nicht gespeichert (z. B. Hammer-Curl, wenn du Spider-Curl gemacht hast).</li>
         <li>Speichern, dann unten „Sichern“ → „In Dateien sichern“ → iCloud Drive.</li>
         <li>Danach gleich die Vorlage für die nächste Woche holen.</li>
@@ -43,34 +84,6 @@ KG 78,5
 Squat 70kg (9,8,6)
 *HammerCurl 12.5kg (,)</pre>
       <p>Tageskopf mit Datum. Übung, Gewicht, Wiederholungen in Klammern. Leere Klammer = nicht gemacht. Eckige Klammern [..] und ↑ werden beim Einlesen ignoriert. Zwischenüberschriften wie „Sırt“ oder „Bizeps“ werden erkannt.</p>
-    </details>
-
-    <details class="karte eingabe" id="eingabe-karte">
-      <summary><h2>Woche eintragen</h2></summary>
-      <div id="bearbeiten-hinweis" class="bearbeiten-hinweis" hidden></div>
-      <div class="kopfzeile eingabe-knoepfe">
-        <div class="knoepfe">
-          <button type="button" id="beispiel" class="klein">Beispiel</button>
-          <button type="button" id="vorlage-knopf" class="klein">Vorlage</button>
-        </div>
-      </div>
-      <div id="vorlage-bereich" class="vorlage" hidden>
-        <div class="kopfzeile">
-          <h3 id="vorlage-titel"></h3>
-          <button type="button" id="vorlage-kopieren" class="klein">Kopieren</button>
-        </div>
-        <textarea id="vorlage-text" readonly autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
-        <p id="vorlage-meldung" class="meldung"></p>
-      </div>
-      <textarea id="eingabe" rows="12"
-        autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"
-        placeholder="PAZARTESİ 30.11.2026 – BACAK KARIN&#10;KG 78,5&#10;Squat 70kg (9,8,6)&#10;Beinbeuger 45kg (12,12)"></textarea>
-
-      <div id="zusammenfassung" class="zusammenfassung" aria-live="polite"></div>
-      <div id="vorschau" class="vorschau"></div>
-
-      <button type="button" id="speichern" class="haupt" disabled>Speichern</button>
-      <p id="meldung" class="meldung" aria-live="polite"></p>
     </details>
 
     <section id="uebersicht" class="uebersicht" hidden>

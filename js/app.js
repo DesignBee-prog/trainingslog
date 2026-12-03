@@ -14,9 +14,11 @@ const BEARBEITE_KEY = ENTWURF_KEY + '.bearbeite'; // Datum des Tages, der gerade
 const $ = (id) => document.getElementById(id);
 const el = {
   eingabe: $('eingabe'), vorschau: $('vorschau'), zusammenfassung: $('zusammenfassung'),
-  speichern: $('speichern'), meldung: $('meldung'), beispiel: $('beispiel'),
-  vorlageKnopf: $('vorlage-knopf'), vorlageBereich: $('vorlage-bereich'), vorlageTitel: $('vorlage-titel'),
-  vorlageText: $('vorlage-text'), vorlageKopieren: $('vorlage-kopieren'), vorlageMeldung: $('vorlage-meldung'),
+  speichern: $('speichern'), meldung: $('meldung'), verwerfen: $('verwerfen'),
+  einfuegen: $('einfuegen'), selbstTippen: $('selbst-tippen'), editor: $('editor'), textDetails: $('text-details'),
+  vorlageKnopf: $('vorlage-knopf'), vorlageKnopfTitel: $('vorlage-knopf-titel'), vorlageKnopfText: $('vorlage-knopf-text'),
+  vorlageAnsehen: $('vorlage-ansehen'), vorlageBereich: $('vorlage-bereich'), vorlageTitel: $('vorlage-titel'),
+  vorlageText: $('vorlage-text'),
   loeschen: $('loeschen'), verlauf: { liste: $('verlauf-liste') },
   bearbeitenHinweis: $('bearbeiten-hinweis'), eingabeKarte: $('eingabe-karte'), demoBanner: $('demo-banner'),
   uebersicht: {
@@ -63,6 +65,7 @@ function sichern() {
   localStorage.setItem(SPEICHER_KEY, JSON.stringify(daten));
   zeigeBestand();
   zeichneAlles();
+  zeigeVorlageKnopf();
 }
 
 function zeichneAlles() {
@@ -81,12 +84,7 @@ function zeigeBearbeiten() {
   if (datum) {
     el.bearbeitenHinweis.innerHTML = `Du korrigierst <b>${tagName(datum)}</b>. Speichern ersetzt den Tag. ` +
       '<button type="button" class="klein" id="bearbeiten-abbrechen">Abbrechen</button>';
-    $('bearbeiten-abbrechen').onclick = () => {
-      localStorage.removeItem(BEARBEITE_KEY);
-      el.eingabe.value = '';
-      aktualisiere();
-      zeigeBearbeiten();
-    };
+    $('bearbeiten-abbrechen').onclick = verwerfen;
   }
 }
 
@@ -96,7 +94,7 @@ function bearbeiten(datum) {
   if (el.eingabe.value.trim() && !confirm('Im Eingabefeld steht schon Text. Durch diesen Tag ersetzen?')) return;
   el.eingabe.value = tag.roh;
   localStorage.setItem(BEARBEITE_KEY, datum);
-  el.eingabeKarte.open = true;
+  zeigeEditor(true);
   aktualisiere();
   zeigeBearbeiten();
   el.eingabeKarte.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -188,6 +186,9 @@ function aktualisiere() {
   if (ergebnis.warnAnzahl) teile.push(`<span class="gelb">${zahl(ergebnis.warnAnzahl, 'Warnung', 'Warnungen')}</span>`);
   el.zusammenfassung.innerHTML = teile.join(' · ');
 
+  if (!ergebnis.tage.length && ergebnis.offenAnzahl && !ergebnis.fehlerAnzahl) {
+    el.zusammenfassung.innerHTML = 'Noch nichts ausgefüllt – ist das die leere Vorlage?';
+  }
   el.speichern.disabled = ergebnis.tage.length === 0;
   el.speichern.textContent = ergebnis.fehlerAnzahl
     ? `Speichern (${ergebnis.fehlerAnzahl === 1 ? '1 rote Zeile fällt' : ergebnis.fehlerAnzahl + ' rote Zeilen fallen'} weg)`
@@ -220,13 +221,56 @@ function speichern() {
   daten.vorlagen = merkeAufbau(daten.vorlagen, ergebnis.alleTage);
   sichern();
 
+  schliesseEditor();
+  melde(`✓ ${zahl(tage.length, 'Tag', 'Tage')} gespeichert` +
+    (ueberschrieben.length ? `, davon ${ueberschrieben.length} ersetzt.` : '.') + ' Unten „Sichern“ nicht vergessen.', 'ok');
+  el.eingabeKarte.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ---------- Eingabe: Einfügen, Editor ----------
+
+function melde(text, art = '') {
+  el.meldung.className = `meldung ${art}`;
+  el.meldung.textContent = text;
+}
+
+/** Editor zeigen. mitText: auch den Rohtext aufklappen (Tippen, Korrigieren). */
+function zeigeEditor(mitText = false) {
+  el.editor.hidden = false;
+  el.vorlageBereich.hidden = true;
+  if (mitText) el.textDetails.open = true;
+  melde('');
+}
+
+function schliesseEditor() {
   el.eingabe.value = '';
   localStorage.removeItem(ENTWURF_KEY);
+  localStorage.removeItem(BEARBEITE_KEY);
   aktualisiere();
   zeigeBearbeiten();
-  el.meldung.className = 'meldung ok';
-  el.meldung.textContent = `${zahl(tage.length, 'Tag', 'Tage')} gespeichert` +
-    (ueberschrieben.length ? `, davon ${ueberschrieben.length} ersetzt.` : '.');
+  el.editor.hidden = true;
+  el.textDetails.open = false;
+}
+
+function verwerfen() {
+  schliesseEditor();
+  melde('');
+}
+
+async function einfuegen() {
+  let text = '';
+  try { text = await navigator.clipboard.readText(); } catch { /* nicht erlaubt */ }
+  if (!text.trim()) {
+    zeigeEditor(true);
+    el.eingabe.focus();
+    melde('Zwischenablage leer oder nicht lesbar. Ins Textfeld tippen und „Einfügen“ wählen.');
+    return;
+  }
+  const alt = el.eingabe.value.trim();
+  if (alt && alt !== text.trim() && !confirm('Der Text, der gerade drin ist, wird ersetzt. Weiter?')) return;
+  el.eingabe.value = text;
+  aktualisiere();
+  zeigeEditor(ergebnis.fehlerAnzahl > 0);
 }
 
 async function exportieren() {
@@ -253,16 +297,14 @@ async function importieren(datei) {
       throw new Error('kein Trainingslog-Format');
     }
   } catch (e) {
-    el.meldung.className = 'meldung fehler';
-    el.meldung.textContent = `Import fehlgeschlagen: ${e.message}`;
+    melde(`Import fehlgeschlagen: ${e.message}`, 'fehler');
     return;
   }
   if (daten.tage.length && !confirm(
     `Die ${daten.tage.length} gespeicherten Tage werden durch ${neu.tage.length} Tage aus der Datei ersetzt.\n\nWeiter?`)) return;
   daten = { version: 1, tage: neu.tage, vorlagen: neu.vorlagen ?? {} };
   sichern();
-  el.meldung.className = 'meldung ok';
-  el.meldung.textContent = `${neu.tage.length} Tage importiert.`;
+  melde(`${neu.tage.length} Tage importiert.`, 'ok');
 }
 
 // ---------- Vorlage ----------
@@ -270,32 +312,46 @@ async function importieren(datei) {
 const tm = (iso) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.`;
 function plus6(iso) { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 6); return d.toISOString().slice(0, 10); }
 
-async function kopiereVorlage() {
-  try {
-    await navigator.clipboard.writeText(el.vorlageText.value);
-    el.vorlageMeldung.className = 'meldung ok';
-    el.vorlageMeldung.textContent = 'Kopiert. Jetzt in Notizen einfügen.';
-  } catch {
-    // Fallback: markieren, dann über das iOS-Menü kopieren
-    el.vorlageText.focus();
-    el.vorlageText.select();
-    el.vorlageMeldung.className = 'meldung';
-    el.vorlageMeldung.textContent = 'Text ist markiert – über „Kopieren“ im Menü kopieren.';
-  }
+function vorlageJetzt() {
+  const montag = vorlagenMontag(new Date(), daten.tage.map((t) => t.datum));
+  return { montag, ...vorlage(daten.tage, mapping, montag, daten.vorlagen) };
 }
 
-function zeigeVorlage() {
-  if (!el.vorlageBereich.hidden) { el.vorlageBereich.hidden = true; return; }
-  const montag = vorlagenMontag(new Date(), daten.tage.map((t) => t.datum));
-  const { text, hatVorbild } = vorlage(daten.tage, mapping, montag, daten.vorlagen);
+function zeigeVorlageKnopf() {
+  const { montag, hatVorbild } = vorlageJetzt();
+  el.vorlageKnopf.disabled = !hatVorbild;
+  el.vorlageAnsehen.hidden = !hatVorbild;
+  el.vorlageKnopfTitel.textContent = 'Vorlage kopieren';
+  el.vorlageKnopfText.textContent = hatVorbild ? `Woche ${tm(montag)}–${tm(plus6(montag))}` : 'nach der ersten Woche';
+}
+
+async function kopiereVorlage() {
+  const { text } = vorlageJetzt();
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    // Fallback: Vorlage zeigen und markieren, dann über das iOS-Menü kopieren
+    zeigeVorlage(true);
+    el.vorlageText.focus();
+    el.vorlageText.select();
+    melde('Text ist markiert – über „Kopieren“ im Menü kopieren.');
+    return;
+  }
+  el.vorlageKnopf.classList.add('erledigt');
+  el.vorlageKnopfTitel.textContent = '✓ Kopiert';
+  el.vorlageKnopfText.textContent = 'jetzt in Notizen einfügen';
+  clearTimeout(kopiereVorlage.t);
+  kopiereVorlage.t = setTimeout(() => { el.vorlageKnopf.classList.remove('erledigt'); zeigeVorlageKnopf(); }, 3000);
+}
+
+function zeigeVorlage(immer = false) {
+  if (!immer && !el.vorlageBereich.hidden) { el.vorlageBereich.hidden = true; el.vorlageAnsehen.textContent = 'Vorlage ansehen'; return; }
+  const { montag, text } = vorlageJetzt();
   el.vorlageTitel.textContent = `Vorlage für ${tm(montag)}–${tm(plus6(montag))}`;
   el.vorlageText.value = text;
   el.vorlageText.rows = Math.min(24, text.split('\n').length);
   el.vorlageBereich.hidden = false;
-  el.vorlageMeldung.className = 'meldung';
-  el.vorlageMeldung.textContent = hatVorbild ? ''
-    : 'Noch keine Woche gespeichert. Nach der ersten gespeicherten Woche stehen hier deine Übungen mit Gewichten.';
-  if (hatVorbild) kopiereVorlage();
+  el.vorlageAnsehen.textContent = 'Vorlage ausblenden';
 }
 
 function allesLoeschen() {
@@ -305,54 +361,8 @@ function allesLoeschen() {
   localStorage.removeItem(BEARBEITE_KEY);
   sichern();
   zeigeBearbeiten();
-  el.meldung.className = 'meldung ok';
-  el.meldung.textContent = 'Alle Daten gelöscht.';
+  melde('Alle Daten gelöscht.', 'ok');
 }
-
-// ---------- Beispiel (Gewichte erfunden) ----------
-
-const BEISPIEL = `PAZARTESİ 30.11.2026 – BACAK KARIN
-KG 78,5
-Squat 70kg (9,8,6)
-Beinstrecker sgl. 32kg (10,9)
-Beinbeuger 45kg (12,12)
-CalfRaise 95.3kg (12,8)
-Bauch Maschine 73kg (14,11)
-
-SALI 01.12.2026 – SIRT BİCEPS
-Sırt
-Pulldown 73kg (11,9,7)
-Row 45kg (12,12)
-Bizeps
-Biceps Ez Curl 10kg (12,8)
-*HammerCurl 12.5kg (9,9)
-*SpiderCurl 7.9kg (10,9)
-Shrugs 30kg (17,15)
-
-ÇARŞAMBA 02.12.2026 – GÖĞÜS TRİCEPS OMUZ
-Omuz-Triceps
-Lateral raise cable 5.7kg (11,8, )
-Cable Cross 5.7kg (11,8)
-Omuz Press 40kg (14,11)
-Push-Downs 23.8kg (12,11)
-One hand overhead 5kg (10,8)
-Göğüs
-Bench 59kg (7,5)
-Butterfly 79kg (11,10)
-
-PERŞEMBE 03.12.2026 – PAUSE
-
-CUMA 04.12.2026 – SIRT BİCEPS + BACAK
-Sırt
-Pulldown 73kg (,,)
-Row 45kg (,)
-Bizeps (Supersatz)
-Biceps Ez Curl 10kg (,)
-*HammerCurl 12.5kg (,)
-*SpiderCurl 10.2kg (,)
-Bacak
-BSS (, , )
-Beinbeuger (,)`;
 
 // ---------- Start ----------
 
@@ -369,30 +379,28 @@ async function start() {
   daten = ladeDaten();
   zeigeBestand();
   el.demoBanner.hidden = !DEMO;
-  // Eingabe zugeklappt, wenn schon Daten da sind und kein Entwurf wartet
-  const entwurf = localStorage.getItem(ENTWURF_KEY);
-  el.eingabeKarte.open = !daten.tage.length || !!entwurf?.trim();
   zeichneAlles();
+  zeigeVorlageKnopf();
   zeigeBearbeiten();
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', zeichneAlles);
 
   el.eingabe.value = localStorage.getItem(ENTWURF_KEY) ?? '';
+  // Ein Entwurf von vorher wartet noch: Editor gleich zeigen
+  el.editor.hidden = !el.eingabe.value.trim() && !localStorage.getItem(BEARBEITE_KEY);
   let timer;
   el.eingabe.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(aktualisiere, 150); });
   el.speichern.addEventListener('click', speichern);
   el.export.addEventListener('click', exportieren);
-  el.vorlageKnopf.addEventListener('click', zeigeVorlage);
-  el.vorlageKopieren.addEventListener('click', kopiereVorlage);
+  el.vorlageKnopf.addEventListener('click', kopiereVorlage);
+  el.vorlageAnsehen.addEventListener('click', () => zeigeVorlage());
+  el.einfuegen.addEventListener('click', einfuegen);
+  el.verwerfen.addEventListener('click', verwerfen);
+  el.selbstTippen.addEventListener('click', () => { zeigeEditor(true); el.eingabe.focus(); });
   el.loeschen.addEventListener('click', allesLoeschen);
   el.import.addEventListener('click', () => el.datei.click());
   el.datei.addEventListener('change', () => {
     if (el.datei.files[0]) importieren(el.datei.files[0]);
     el.datei.value = '';
-  });
-  el.beispiel.addEventListener('click', () => {
-    if (el.eingabe.value.trim() && !confirm('Eingabe durch das Beispiel ersetzen?')) return;
-    el.eingabe.value = BEISPIEL;
-    aktualisiere();
   });
   aktualisiere();
 }

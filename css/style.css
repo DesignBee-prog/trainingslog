@@ -10,6 +10,7 @@
   --gelb-bg: #fff6dd;
   --gruen: #1b7f3b;
   --akzent: #2457c5;
+  --akzent-text: #ffffff;
   --radius: 12px;
   color-scheme: light dark;
 }
@@ -26,6 +27,7 @@
     --gelb-bg: #3a3018;
     --gruen: #5fd38a;
     --akzent: #7aa2ff;
+    --akzent-text: #0d1526;
   }
 }
 
@@ -76,7 +78,7 @@ button.haupt {
   font-weight: 600;
   background: var(--akzent);
   border-color: var(--akzent);
-  color: #fff;
+  color: var(--akzent-text);
 }
 button:disabled { opacity: 0.45; }
 
@@ -162,7 +164,7 @@ button:disabled { opacity: 0.45; }
 
 /* Vorlage */
 .vorlage { border: 1px solid var(--linie); border-radius: 8px; padding: 10px; margin-bottom: 12px; }
-.vorlage h3 { font-size: 0.95rem; margin: 0; }
+.vorlage h3 { font-size: 0.95rem; margin: 0 0 8px; }
 .vorlage textarea { font-size: 16px; }
 button.gefahr { color: var(--rot); margin-top: 10px; }
 
@@ -208,12 +210,32 @@ button.gefahr { color: var(--rot); margin-top: 10px; }
 .sw.neben { background: var(--figur-neben); }
 
 /* ---------- Eingabe zuklappbar, Demo ---------- */
-details.eingabe > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
-details.eingabe > summary::-webkit-details-marker { display: none; }
-details.eingabe > summary::after { content: '＋'; color: var(--leise); font-size: 1.1rem; }
-details.eingabe[open] > summary::after { content: '−'; }
-details.eingabe[open] > summary { margin-bottom: 10px; }
-.eingabe-knoepfe { justify-content: flex-end; }
+/* ---------- Woche: Einfügen / Vorlage ---------- */
+.aktionen { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+button.aktion {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  padding: 14px 12px; text-align: left; border-radius: 10px;
+  background: var(--bg); border: 1px solid var(--linie);
+  transition: background 0.2s, border-color 0.2s;
+}
+button.aktion:first-child { background: var(--akzent); border-color: var(--akzent); color: var(--akzent-text); }
+button.aktion:first-child .aktion-text { color: inherit; opacity: 0.8; }
+button.aktion svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 6px; }
+.aktion-titel { font-weight: 600; font-size: 0.98rem; }
+.aktion-text { font-size: 0.8rem; color: var(--leise); }
+button.aktion.erledigt { border-color: var(--gruen); color: var(--gruen); }
+button.aktion:active { transform: scale(0.98); }
+.nebenlinks { display: flex; justify-content: center; gap: 18px; margin-top: 8px; }
+button.link { background: none; border: 0; padding: 4px 2px; color: var(--leise); font-size: 0.85rem; text-decoration: underline; text-underline-offset: 3px; }
+button.link[hidden] { display: none; }
+.woche > .meldung:empty { display: none; }
+.woche .vorlage { margin: 10px 0 0; }
+.editor { border-top: 1px solid var(--linie); margin-top: 12px; padding-top: 12px; }
+.editor .zusammenfassung { margin-top: 0; }
+.editor-knoepfe { display: grid; grid-template-columns: auto 1fr; gap: 8px; margin: 8px 0 12px; }
+.editor-knoepfe button { margin: 0; padding: 12px 14px; }
+.text-details { margin-top: 12px; }
+.text-details summary { font-size: 0.85rem; color: var(--leise); cursor: pointer; margin-bottom: 8px; }
 .demo-banner { background: var(--gelb-bg); color: var(--gelb); border-radius: var(--radius); padding: 10px 12px; font-size: 0.85rem; margin: 8px 0 4px; }
 .demo-banner a { color: inherit; font-weight: 600; }
 .daten-unten { margin-top: 10px; justify-content: space-between; }

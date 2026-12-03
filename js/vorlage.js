@@ -17,10 +17,17 @@ const deDatum = (isoDatum) => `${isoDatum.slice(8, 10)}.${isoDatum.slice(5, 7)}.
 // 95.3 -> "95.3kg" (Punkt wie in den Notizen)
 const kg = (g) => (g === null || g === undefined ? '' : ` ${String(g)}kg`);
 
-/** Montag der Woche, in der "morgen" liegt: sonntags die nächste Woche, sonst die laufende. */
-export function vorlagenMontag(heute = new Date()) {
+/**
+ * Montag der Vorlagen-Woche: die Woche, in der "morgen" liegt (sonntags also
+ * die nächste) – aber nie eine Woche, in der schon Tage gespeichert sind.
+ * Sonst hätte die Vorlage mitten in der Woche kein Vorbild.
+ */
+export function vorlagenMontag(heute = new Date(), daten = []) {
   const morgen = new Date(Date.UTC(heute.getFullYear(), heute.getMonth(), heute.getDate() + 1));
-  return wochenStart(iso(morgen));
+  let montag = wochenStart(iso(morgen));
+  const neuester = daten.reduce((m, d) => (d > m ? d : m), '');
+  if (neuester && neuester >= montag) montag = plusTage(wochenStart(neuester), 7);
+  return montag;
 }
 
 function kopf(datum, label) {

@@ -286,7 +286,7 @@ async function kopiereVorlage() {
 
 function zeigeVorlage() {
   if (!el.vorlageBereich.hidden) { el.vorlageBereich.hidden = true; return; }
-  const montag = vorlagenMontag();
+  const montag = vorlagenMontag(new Date(), daten.tage.map((t) => t.datum));
   const { text, hatVorbild } = vorlage(daten.tage, mapping, montag, daten.vorlagen);
   el.vorlageTitel.textContent = `Vorlage für ${tm(montag)}–${tm(plus6(montag))}`;
   el.vorlageText.value = text;

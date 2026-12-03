@@ -12,6 +12,13 @@ test('vorlagenMontag: sonntags die nächste Woche, sonst die laufende', () => {
   assert.equal(vorlagenMontag(new Date(2026, 11, 7)), '2026-12-07'); // Mo 07.12.
 });
 
+test('vorlagenMontag: Woche mit gespeicherten Tagen -> nächste Woche', () => {
+  const daten = ['2026-11-30', '2026-12-01', '2026-12-02'];
+  assert.equal(vorlagenMontag(new Date(2026, 11, 3), daten), '2026-12-07'); // Do, Mo–Mi gespeichert
+  assert.equal(vorlagenMontag(new Date(2026, 11, 6), daten), '2026-12-07'); // So
+  assert.equal(vorlagenMontag(new Date(2026, 11, 3), ['2026-11-25']), '2026-11-30'); // nur Vorwoche
+});
+
 test('Vorlage aus der gespeicherten Woche', () => {
   const { tage } = parse(`PAZARTESİ 30.11.2026 – BACAK KARIN
 KG 78,5

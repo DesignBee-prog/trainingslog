@@ -16,16 +16,22 @@
 <body>
   <main>
     <div id="demo-banner" class="demo-banner" hidden>
-      Demo mit erfundenen Daten – deine echten Daten bleiben unberührt. <a href="./">Demo beenden</a>
+      <span data-i18n="demo.banner">Demo mit erfundenen Daten – deine echten Daten bleiben unberührt.</span> <a href="./" data-i18n="demo.ende">Demo beenden</a>
     </div>
-    <h1>Trainingslog</h1>
+    <header class="seitenkopf">
+      <h1 data-i18n="titel">Trainingslog</h1>
+      <div class="sprachen" role="group" aria-label="Sprache / Dil">
+        <button type="button" data-sprache="tr" aria-label="Türkçe" lang="tr">🇹🇷</button>
+        <button type="button" data-sprache="de" aria-label="Deutsch" lang="de">🇩🇪</button>
+      </div>
+    </header>
 
     <section class="karte woche" id="eingabe-karte">
       <div class="aktionen">
         <button type="button" id="einfuegen" class="aktion">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM12 10v7M9 14l3 3 3-3"/></svg>
-          <span class="aktion-titel">Woche einfügen</span>
-          <span class="aktion-text">aus Notizen kopiert</span>
+          <span class="aktion-titel" data-i18n="aktion.einfuegen">Woche einfügen</span>
+          <span class="aktion-text" data-i18n="aktion.einfuegenText">aus Notizen kopiert</span>
         </button>
         <button type="button" id="vorlage-knopf" class="aktion">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg>
@@ -34,8 +40,8 @@
         </button>
       </div>
       <div class="nebenlinks">
-        <button type="button" id="vorlage-ansehen" class="link">Vorlage ansehen</button>
-        <button type="button" id="selbst-tippen" class="link">Selbst tippen</button>
+        <button type="button" id="vorlage-ansehen" class="link" data-i18n="link.vorlageAn">Vorlage ansehen</button>
+        <button type="button" id="selbst-tippen" class="link" data-i18n="link.selbst">Selbst tippen</button>
       </div>
       <p id="meldung" class="meldung" aria-live="polite"></p>
 
@@ -48,12 +54,12 @@
         <div id="bearbeiten-hinweis" class="bearbeiten-hinweis" hidden></div>
         <div id="zusammenfassung" class="zusammenfassung" aria-live="polite"></div>
         <div class="editor-knoepfe">
-          <button type="button" id="verwerfen">Verwerfen</button>
+          <button type="button" id="verwerfen" data-i18n="editor.verwerfen">Verwerfen</button>
           <button type="button" id="speichern" class="haupt" disabled>Speichern</button>
         </div>
         <div id="vorschau" class="vorschau"></div>
         <details id="text-details" class="text-details">
-          <summary>Text ändern</summary>
+          <summary data-i18n="editor.text">Text ändern</summary>
           <textarea id="eingabe" rows="12"
             autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"
             placeholder="PAZARTESİ 30.11.2026 – BACAK KARIN&#10;KG 78,5&#10;Squat 70kg (9,8,6)&#10;Beinbeuger 45kg (12,12)"></textarea>
@@ -62,7 +68,8 @@
     </section>
 
     <details class="karte anleitung">
-      <summary>So geht's</summary>
+      <summary data-i18n="anleitung.titel">So geht's</summary>
+      <div data-i18n-html="anleitung">
       <p><b>Sonntag – neue Woche vorbereiten</b></p>
       <ol>
         <li>„Vorlage kopieren“ tippen. Die nächste Woche liegt dann in der Zwischenablage: richtige Daten, deine Übungen, Gewichte von letzter Woche, leere Klammern für die Wiederholungen. Dahinter stehen die Wiederholungen der letzten Woche als Ziel in [eckigen Klammern], ↑ heißt: Gewicht erhöhen.</li>
@@ -84,6 +91,7 @@ KG 78,5
 Squat 70kg (9,8,6)
 *HammerCurl 12.5kg (,)</pre>
       <p>Tageskopf mit Datum. Übung, Gewicht, Wiederholungen in Klammern. Leere Klammer = nicht gemacht. Eckige Klammern [..] und ↑ werden beim Einlesen ignoriert. Zwischenüberschriften wie „Sırt“ oder „Bizeps“ werden erkannt.</p>
+      </div>
     </details>
 
     <section id="uebersicht" class="uebersicht" hidden>
@@ -91,28 +99,28 @@ Squat 70kg (9,8,6)
       <div id="kacheln" class="kacheln"></div>
 
       <div class="karte viz">
-        <h2>Harte Sätze diese Woche</h2>
-        <p class="leise">Nur Hauptmuskel. Auf einen Muskel tippen.</p>
+        <h2 data-i18n="hs.titel">Harte Sätze diese Woche</h2>
+        <p class="leise" data-i18n="hs.text">Nur Hauptmuskel. Auf einen Muskel tippen.</p>
         <div id="waerme-figur" class="waerme"></div>
         <p id="waerme-info" class="waerme-info" aria-live="polite"></p>
         <div id="waerme-skala" class="skala"></div>
         <div id="waerme-liste" class="muskelliste"></div>
         <details id="satz-details" class="verlauf">
-          <summary>Verlauf der letzten 4 Wochen</summary>
+          <summary data-i18n="hs.verlauf">Verlauf der letzten 4 Wochen</summary>
           <div id="satz-legende" class="legende"></div>
           <div id="satz-rahmen" class="diagramm"><canvas id="satz-diagramm" role="img"></canvas></div>
           <details class="tabelle">
-            <summary>Als Tabelle</summary>
+            <summary data-i18n="tabelle">Als Tabelle</summary>
             <div id="satz-tabelle"></div>
           </details>
         </details>
       </div>
 
       <div class="karte viz">
-        <h2>Geschätztes 1RM</h2>
-        <p class="leise">Bester Satz pro Woche, nach Epley. Bis zu 3 Übungen.</p>
+        <h2 data-i18n="e1rm.titel">Geschätztes 1RM</h2>
+        <p class="leise" data-i18n="e1rm.text">Bester Satz pro Woche, nach Epley. Bis zu 3 Übungen.</p>
         <div id="e1rm-chips" class="chips"></div>
-        <div class="diagramm" style="height: 230px"><canvas id="e1rm-diagramm" role="img" aria-label="Geschätztes 1RM pro Woche. Werte in der Tabelle darunter."></canvas></div>
+        <div class="diagramm" style="height: 230px"><canvas id="e1rm-diagramm" role="img" data-i18n-aria="e1rm.aria" aria-label="Geschätztes 1RM pro Woche. Werte in der Tabelle darunter."></canvas></div>
         <div id="e1rm-tabelle"></div>
         <div class="muskelbereich">
           <div id="e1rm-figur"></div>
@@ -121,38 +129,38 @@ Squat 70kg (9,8,6)
       </div>
 
       <div class="karte">
-        <h2>Progression</h2>
-        <p class="leise">Letzte Einheit je Übung und Wochentag. ↑ steht auch in der nächsten Vorlage.</p>
+        <h2 data-i18n="amp.titel">Progression</h2>
+        <p class="leise" data-i18n="amp.text">Letzte Einheit je Übung und Wochentag. ↑ steht auch in der nächsten Vorlage.</p>
         <div id="ampel-zusammenfassung" class="ampel-summe"></div>
         <div id="ampel-liste"></div>
       </div>
 
       <div class="karte viz" id="kg-karte" hidden>
-        <h2>Körpergewicht</h2>
+        <h2 data-i18n="kg.titel">Körpergewicht</h2>
         <p id="kg-info" class="leise"></p>
-        <div class="diagramm" style="height: 160px"><canvas id="kg-diagramm" role="img" aria-label="Körpergewicht pro Woche"></canvas></div>
+        <div class="diagramm" style="height: 160px"><canvas id="kg-diagramm" role="img" data-i18n-aria="kg.aria" aria-label="Körpergewicht pro Woche"></canvas></div>
       </div>
 
       <div class="karte">
-        <h2>Verlauf</h2>
-        <p class="leise">Woche antippen zum Aufklappen.</p>
+        <h2 data-i18n="verl.titel">Verlauf</h2>
+        <p class="leise" data-i18n="verl.text">Woche antippen zum Aufklappen.</p>
         <div id="verlauf-liste" class="verlauf-liste"></div>
       </div>
     </section>
 
     <section class="karte">
       <div class="kopfzeile">
-        <h2>Daten</h2>
+        <h2 data-i18n="daten">Daten</h2>
         <div class="knoepfe">
-          <button type="button" id="import" class="klein">Importieren</button>
-          <button type="button" id="export" class="klein">Sichern</button>
+          <button type="button" id="import" class="klein" data-i18n="daten.import">Importieren</button>
+          <button type="button" id="export" class="klein" data-i18n="daten.sichern">Sichern</button>
         </div>
       </div>
       <input type="file" id="datei" accept="application/json,.json" hidden>
       <p id="bestand" class="leise"></p>
       <div class="knoepfe daten-unten">
-        <a class="klein knopf-link" href="./?demo">Demo ansehen</a>
-        <button type="button" id="loeschen" class="klein gefahr">Alle Daten löschen</button>
+        <a class="klein knopf-link" href="./?demo" data-i18n="daten.demo">Demo ansehen</a>
+        <button type="button" id="loeschen" class="klein gefahr" data-i18n="daten.loeschen">Alle Daten löschen</button>
       </div>
     </section>
   </main>

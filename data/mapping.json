@@ -3,58 +3,72 @@
   "muskelgruppen": {
     "brust": {
       "name": "Brust",
+      "name_tr": "Göğüs",
       "bereich": "push"
     },
     "schulter_vorne": {
       "name": "Schulter vorne",
+      "name_tr": "Ön omuz",
       "bereich": "push"
     },
     "schulter_seitlich": {
       "name": "Schulter seitlich",
+      "name_tr": "Yan omuz",
       "bereich": "push"
     },
     "trizeps": {
       "name": "Trizeps",
+      "name_tr": "Triceps",
       "bereich": "push"
     },
     "ruecken": {
       "name": "Rücken",
+      "name_tr": "Sırt",
       "bereich": "pull"
     },
     "schulter_hinten": {
       "name": "Schulter hinten",
+      "name_tr": "Arka omuz",
       "bereich": "pull"
     },
     "trapez": {
       "name": "Trapez",
+      "name_tr": "Trapez",
       "bereich": "pull"
     },
     "bizeps": {
       "name": "Bizeps",
+      "name_tr": "Biceps",
       "bereich": "pull"
     },
     "unterarme": {
       "name": "Unterarme",
+      "name_tr": "Ön kol",
       "bereich": "pull"
     },
     "quadrizeps": {
       "name": "Quadrizeps",
+      "name_tr": "Ön bacak",
       "bereich": "beine"
     },
     "beinbeuger": {
       "name": "Beinbeuger",
+      "name_tr": "Arka bacak",
       "bereich": "beine"
     },
     "gesaess": {
       "name": "Gesäß",
+      "name_tr": "Kalça",
       "bereich": "beine"
     },
     "waden": {
       "name": "Waden",
+      "name_tr": "Baldır",
       "bereich": "beine"
     },
     "bauch": {
       "name": "Bauch",
+      "name_tr": "Karın",
       "bereich": "rumpf"
     }
   },

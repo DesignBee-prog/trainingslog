@@ -2,6 +2,7 @@
 //   figurSVG(anteile)        Haupt-/Nebenmuskel einer Übung (statisch)
 //   waermeFigur(el, stufen)  Wärmebild mit Antippen: Zoom auf den Muskel, Leuchten
 
+import { t as tx } from './i18n.js';
 import { FIGUR, VIEWBOX } from './figur-daten.js';
 
 let zaehler = 0; // eindeutige IDs für clipPath/Filter, falls mehrere Figuren auf der Seite sind
@@ -30,14 +31,14 @@ function ansicht(name, klasse) {
   const filter = `<filter id="${id}g" x="-50%" y="-50%" width="200%" height="200%">
     <feGaussianBlur in="SourceGraphic" stdDeviation="1.6" result="b"/>
     <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
-  return `<svg viewBox="${VIEWBOX[name]}" data-ansicht="${name}" data-glow="${id}g" role="img" aria-label="Körper ${name}">
+  return `<svg viewBox="${VIEWBOX[name]}" data-ansicht="${name}" data-glow="${id}g" role="img" aria-label="${tx('figur.aria', { x: tx('figur.' + name) })}">
     <defs>${[...clips.values()].join('')}${filter}</defs>${teile}</svg>`;
 }
 
 function zweiAnsichten(klasse, extra = '') {
   return `<div class="figur ${extra}">
-    <figure>${ansicht('vorne', klasse)}<figcaption>vorne</figcaption></figure>
-    <figure>${ansicht('hinten', klasse)}<figcaption>hinten</figcaption></figure>
+    <figure>${ansicht('vorne', klasse)}<figcaption>${tx('figur.vorne')}</figcaption></figure>
+    <figure>${ansicht('hinten', klasse)}<figcaption>${tx('figur.hinten')}</figcaption></figure>
   </div>`;
 }
 

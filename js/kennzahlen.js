@@ -1,5 +1,7 @@
 // Kennzahlen aus gespeicherten Tagen. Reine Funktionen, kein DOM.
 
+import { t as tx } from './i18n.js';
+
 /** Montag der ISO-Woche als "JJJJ-MM-TT" – dient als Wochenschlüssel. */
 export function wochenStart(datum) {
   const d = new Date(datum + 'T00:00:00Z');
@@ -139,20 +141,20 @@ export function ampel(tage, mapping) {
     const id = key.split('|')[1];
     const klein = istKlein(id, mapping);
     let status, grund;
-    if (jetzt.wdh.every((w) => w >= ZIEL_WDH)) [status, grund] = ['gruen', 'alle Sätze ≥ 12'];
-    else if (!vor) [status, grund] = ['grau', 'erste Einheit'];
-    else if (jetzt.gewicht > vor.gewicht) [status, grund] = ['gelb', 'neues Gewicht'];
-    else if (jetzt.gewicht < vor.gewicht) [status, grund] = ['grau', 'Gewicht reduziert'];
+    if (jetzt.wdh.every((w) => w >= ZIEL_WDH)) [status, grund] = ['gruen', tx('g.alle12')];
+    else if (!vor) [status, grund] = ['grau', tx('g.erste')];
+    else if (jetzt.gewicht > vor.gewicht) [status, grund] = ['gelb', tx('g.neuesGewicht')];
+    else if (jetzt.gewicht < vor.gewicht) [status, grund] = ['grau', tx('g.reduziert')];
     else {
       // Fortschritt = neuer Bestwert bei diesem Gewicht (19 -> 18 -> 19 ist Stillstand)
       const gleich = [];
       for (let i = r.length - 2; i >= 0 && r[i].gewicht === jetzt.gewicht; i--) gleich.push(summe(r[i].wdh));
       const best = Math.max(...gleich);
       const d = summe(jetzt.wdh) - summe(vor.wdh);
-      if (summe(jetzt.wdh) > best) [status, grund] = ['gelb', `+${d} Wdh.`];
-      else if (!klein && d < 0) [status, grund] = ['rot', `${d} Wdh.`];
-      else if (!klein && gleich.length >= 2) [status, grund] = ['rot', 'seit 2 Einheiten kein Fortschritt'];
-      else [status, grund] = ['grau', 'gehalten'];
+      if (summe(jetzt.wdh) > best) [status, grund] = ['gelb', tx('g.wdh', { d: `+${d}` })];
+      else if (!klein && d < 0) [status, grund] = ['rot', tx('g.wdh', { d })];
+      else if (!klein && gleich.length >= 2) [status, grund] = ['rot', tx('g.stillstand')];
+      else [status, grund] = ['grau', tx('g.gehalten')];
     }
     ergebnis.push({ key, id, tagNr: tagNrVon(jetzt.datum), datum: jetzt.datum, gewicht: jetzt.gewicht, wdh: jetzt.wdh, vorher: vor?.wdh ?? null, status, grund, klein });
   }

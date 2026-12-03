@@ -10,6 +10,8 @@
 //
 // Das ältere Format geht weiter:  ## 2026-11-30 BACAK / Squat 70 9,8,6 / 3x10
 
+import { t as tx, tagLang } from './i18n.js';
+
 export const WOCHENTAGE_KURZ = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 export const WOCHENTAGE_TR = ['PAZAR', 'PAZARTESİ', 'SALI', 'ÇARŞAMBA', 'PERŞEMBE', 'CUMA', 'CUMARTESİ'];
 
@@ -144,36 +146,36 @@ export function parse(text, mapping, idx = buildIndex(mapping)) {
       out.typ = 'kopf';
       const datum = parseDatum(kopf[3]);
       if (!datum) {
-        out.fehler = `"${kopf[3]}" ist kein gültiges Datum`;
+        out.fehler = tx('p.keinDatum', { x: kopf[3] });
         tag = null;
         return;
       }
       const label = kopf[4].trim();
       Object.assign(out, { datum: datum.iso, wochentag: WOCHENTAGE_KURZ[datum.tagNr], label });
       if (kopf[2] && WOCHENTAG_NR.get(normKey(kopf[2])) !== datum.tagNr) {
-        out.warnungen.push(`${kopf[2]} passt nicht zum Datum – der ${kopf[3]} ist ein ${WOCHENTAGE_KURZ[datum.tagNr]}`);
+        out.warnungen.push(tx('p.tagPasst', { tag: kopf[2], datum: kopf[3], wt: tagLang(datum.tagNr) }));
       }
-      if (alleTage.some((t) => t.datum === datum.iso)) out.warnungen.push('Dieses Datum steht doppelt im Text');
+      if (alleTage.some((t) => t.datum === datum.iso)) out.warnungen.push(tx('p.doppelt'));
       tag = { datum: datum.iso, label, uebungen: [], koerpergewicht: null, rohZeilen: [raw] };
       alleTage.push(tag);
       return;
     }
     if (/^#/.test(zeile)) {
       out.typ = 'kopf';
-      out.fehler = 'Tageskopf ohne gültiges Datum';
+      out.fehler = tx('p.kopfUngueltig');
       tag = null;
       return;
     }
     const erstesWort = zeile.split(/[\s–—-]/)[0];
     if (istLangerWochentag(erstesWort) && !/\d/.test(zeile)) {
       out.typ = 'kopf';
-      out.fehler = 'Tageskopf ohne Datum – z. B. "PAZARTESİ 07.12.2026 – BACAK"';
+      out.fehler = tx('p.kopfOhne');
       tag = null;
       return;
     }
 
     if (tag) tag.rohZeilen.push(raw);
-    const vorDatum = 'Steht vor dem ersten Datum';
+    const vorDatum = tx('p.vorDatum');
 
     // ---- Körpergewicht: "KG 78,5", "KG", "KG ()"
     const bwToks = zeile.replace(/[()]/g, ' ').trim().split(/\s+/);
@@ -184,9 +186,9 @@ export function parse(text, mapping, idx = buildIndex(mapping)) {
       if (kg !== null) {
         out.typ = 'gewicht';
         out.kg = kg;
-        if (kg < 30 || kg > 250) out.warnungen.push(`${kg} kg Körpergewicht – Tippfehler?`);
+        if (kg < 30 || kg > 250) out.warnungen.push(tx('p.kgTipp', { kg }));
         if (!tag) { out.fehler = vorDatum; return; }
-        if (tag.koerpergewicht !== null) out.warnungen.push('Zweites Körpergewicht an diesem Tag, das letzte zählt');
+        if (tag.koerpergewicht !== null) out.warnungen.push(tx('p.kgZweit'));
         tag.koerpergewicht = kg;
         return;
       }
@@ -205,8 +207,8 @@ export function parse(text, mapping, idx = buildIndex(mapping)) {
       }
       out.typ = 'uebung';
       out.fehler = u.wdh === null && u.gewicht === null
-        ? `"${u.name}" ist weder Übung noch Zwischenüberschrift im Mapping`
-        : `Übung "${u.name}" steht nicht im Mapping`;
+        ? tx('p.weder', { name: u.name })
+        : tx('p.nichtImMapping', { name: u.name });
       return;
     }
 
@@ -220,15 +222,15 @@ export function parse(text, mapping, idx = buildIndex(mapping)) {
     }
     out.typ = 'uebung';
 
-    if (u.slots > u.wdh.length) out.warnungen.push(`${u.slots - u.wdh.length} von ${u.slots} Sätzen leer`);
+    if (u.slots > u.wdh.length) out.warnungen.push(tx('p.leer', { a: u.slots - u.wdh.length, b: u.slots }));
     if (u.gewicht === null && !ex.ohne_gewicht) {
       out.warnungen.push(u.wdh.length === 1
-        ? `Nur eine Zahl: gelesen als 1 Satz mit ${u.wdh[0]} Wdh. ohne Gewicht`
-        : 'Kein Gewicht angegeben');
+        ? tx('p.eineZahl', { n: u.wdh[0] })
+        : tx('p.keinGewicht'));
     }
-    if (u.wdh.some((w) => w === 0)) out.warnungen.push('Ein Satz mit 0 Wiederholungen');
-    if (u.wdh.some((w) => w > MAX_WDH)) out.warnungen.push(`Mehr als ${MAX_WDH} Wiederholungen – Gewicht und Wdh. vertauscht?`);
-    if (u.gewicht !== null && u.gewicht > MAX_GEWICHT) out.warnungen.push(`${u.gewicht} kg – Tippfehler?`);
+    if (u.wdh.some((w) => w === 0)) out.warnungen.push(tx('p.null'));
+    if (u.wdh.some((w) => w > MAX_WDH)) out.warnungen.push(tx('p.mehrAls', { n: MAX_WDH }));
+    if (u.gewicht !== null && u.gewicht > MAX_GEWICHT) out.warnungen.push(tx('p.gewichtTipp', { g: u.gewicht }));
 
     if (!tag) { out.fehler = vorDatum; return; }
     tag.uebungen.push({ id, gewicht: u.gewicht, wdh: u.wdh });

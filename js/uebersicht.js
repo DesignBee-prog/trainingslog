@@ -1,3 +1,4 @@
+import { t as tx, tn, tagKurz, muskelName, locale } from './i18n.js';
 import { istKlein, ampel } from './kennzahlen.js';
 import { figurSVG, waermeFigur } from './figur.js';
 
@@ -8,7 +9,7 @@ const ANZAHL_WOCHEN = 4;
 let diagramm = null;
 
 const zahl = (x, stellen = 0) =>
-  x.toLocaleString('de-DE', { minimumFractionDigits: stellen, maximumFractionDigits: stellen });
+  x.toLocaleString(locale, { minimumFractionDigits: stellen, maximumFractionDigits: stellen });
 
 function plusTage(iso, n) {
   const d = new Date(iso + 'T00:00:00Z');
@@ -41,17 +42,17 @@ function zeichneKacheln(wochen, el) {
   const w = wochen.at(-1);
   const v = wochen.at(-2) ?? null;
   // "Vorwoche" nur, wenn die Woche direkt davor liegt; sonst Datum nennen
-  const vorName = !v ? '' : v.start === plusTage(w.start, -7) ? 'zur Vorwoche' : `zur Woche ${tm(v.start)}`;
+  const vorName = !v ? '' : v.start === plusTage(w.start, -7) ? tx('vgl.vorwoche') : tx('vgl.woche', { x: tm(v.start) });
   const t = (x) => x / 1000;
 
-  el.wochentitel.textContent = `Woche ${wochenName(w.start)}`;
+  el.wochentitel.textContent = tx('woche', { x: wochenName(w.start) });
   el.kacheln.innerHTML = [
-    kachel('Sätze', zahl(w.saetze), '', v ? vergleich(w.saetze, v.saetze, 0, '', vorName) : 'erste Woche'),
-    kachel('Tonnage', zahl(t(w.tonnage), 1), ' t', v ? vergleich(t(w.tonnage), t(v.tonnage), 1, ' t', vorName) : 'erste Woche'),
-    kachel('Neue Rekorde', zahl(w.rekorde.length), '', v ? vergleich(w.rekorde.length, v.rekorde.length, 0, '', vorName) : 'erste Woche'),
-    kachel('Körpergewicht', w.koerpergewicht === null ? '–' : zahl(w.koerpergewicht, 1), ' kg',
-      w.koerpergewicht === null ? 'nicht eingetragen'
-        : v ? vergleich(w.koerpergewicht, v.koerpergewicht, 1, ' kg', vorName) : 'erste Woche'),
+    kachel(tx('k.saetze'), zahl(w.saetze), '', v ? vergleich(w.saetze, v.saetze, 0, '', vorName) : tx('vgl.erste')),
+    kachel(tx('k.tonnage'), zahl(t(w.tonnage), 1), ' t', v ? vergleich(t(w.tonnage), t(v.tonnage), 1, ' t', vorName) : tx('vgl.erste')),
+    kachel(tx('k.rekorde'), zahl(w.rekorde.length), '', v ? vergleich(w.rekorde.length, v.rekorde.length, 0, '', vorName) : tx('vgl.erste')),
+    kachel(tx('k.kg'), w.koerpergewicht === null ? '–' : zahl(w.koerpergewicht, 1), ' kg',
+      w.koerpergewicht === null ? tx('k.kgLeer')
+        : v ? vergleich(w.koerpergewicht, v.koerpergewicht, 1, ' kg', vorName) : tx('vgl.erste')),
   ].join('');
 }
 
@@ -90,7 +91,7 @@ function zeichneSaetze(wochen, mapping, el) {
   const auswahl = wochen.slice(-ANZAHL_WOCHEN);
   // feste Reihenfolge aus dem Mapping (Push, Pull, Beine, Rumpf), nur Muskeln mit Sätzen
   const muskeln = Object.keys(mapping.muskelgruppen).filter((m) => auswahl.some((w) => w.muskeln[m]));
-  const namen = muskeln.map((m) => mapping.muskelgruppen[m].name);
+  const namen = muskeln.map((m) => muskelName(mapping, m));
   const f = farben();
   // Farbe hängt an der Position (alt -> neu), aktuelle Woche immer am kräftigsten
   const versatz = ANZAHL_WOCHEN - auswahl.length;
@@ -108,7 +109,7 @@ function zeichneSaetze(wochen, mapping, el) {
     .map((w, i) => `<span><i style="background:${f.wochen[versatz + i]}"></i>${wochenName(w.start)}</span>`)
     .join('');
   el.rahmen.style.height = `${muskeln.length * (14 + 9 * auswahl.length) + 40}px`;
-  el.canvas.setAttribute('aria-label', `Harte Sätze pro Muskelgruppe, ${auswahl.length} Wochen. Werte in der Tabelle darunter.`);
+  el.canvas.setAttribute('aria-label', tx('hs.aria', { n: auswahl.length }));
 
   const optionen = {
     indexAxis: 'y',
@@ -137,7 +138,7 @@ function zeichneSaetze(wochen, mapping, el) {
         borderColor: f.gitter, borderWidth: 1, padding: 8, boxPadding: 4,
         callbacks: {
           title: (items) => items[0].label,
-          label: (it) => ` Woche ${it.dataset.label}: ${zahl(it.raw, it.raw % 1 ? 1 : 0)} Sätze`,
+          label: (it) => tx('hs.tooltip', { w: it.dataset.label, x: tn('n.satz', zahl(it.raw, it.raw % 1 ? 1 : 0)) }),
         },
       },
     },
@@ -147,7 +148,7 @@ function zeichneSaetze(wochen, mapping, el) {
   diagramm = new Chart(el.canvas, { type: 'bar', data: { labels: namen, datasets }, options: optionen, plugins: [wertAmEnde] });
 
   // Tabellenansicht mit denselben Zahlen
-  el.tabelle.innerHTML = `<table><thead><tr><th>Muskel</th>${auswahl.map((w) => `<th>${kurzName(w.start)}</th>`).join('')}</tr></thead>
+  el.tabelle.innerHTML = `<table><thead><tr><th>${tx('hs.muskel')}</th>${auswahl.map((w) => `<th>${kurzName(w.start)}</th>`).join('')}</tr></thead>
     <tbody>${muskeln.map((m, j) => `<tr><td>${namen[j]}</td>${datasets.map((d) => `<td>${zahl(d.data[j])}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
 
@@ -163,17 +164,17 @@ function zeichneWaerme(wochen, mapping, el) {
   const v = wochen.at(-2);
   const muskeln = Object.keys(mapping.muskelgruppen);
   const stufen = Object.fromEntries(muskeln.map((m) => [m, stufe(w.muskeln[m] ?? 0)]));
-  const name = (m) => mapping.muskelgruppen[m].name;
+  const name = (m) => muskelName(mapping, m);
 
   const info = (m) => {
     if (!m) { el.info.innerHTML = '&nbsp;'; return; }
     const n = w.muskeln[m] ?? 0;
-    const vor = v ? ` · Vorwoche ${zahl(v.muskeln[m] ?? 0)}` : '';
-    el.info.innerHTML = `<b>${name(m)}</b>: ${zahl(n)} ${n === 1 ? 'Satz' : 'Sätze'}${vor}`;
+    const vor = v ? tx('hs.vorwoche', { n: zahl(v.muskeln[m] ?? 0) }) : '';
+    el.info.innerHTML = `<b>${name(m)}</b>: ${tn('n.satz', n)}${vor}`;
   };
 
   el.skala.innerHTML = STUFEN.map(([, text], i) => `<span><i class="s${i}"></i>${text}</span>`).join('') +
-    '<span class="richtwert">üblicher Richtwert: 10–20</span>';
+    `<span class="richtwert">${tx('hs.richtwert')}</span>`;
 
   // Liste: zugleich Tabellenansicht, mit Vergleich zur Vorwoche
   el.liste.innerHTML = muskeln.map((m) => {
@@ -199,12 +200,11 @@ function zeichneWaerme(wochen, mapping, el) {
 
 // ---------- Progressions-Ampel ----------
 
-const TAG_KURZ = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 const STATUS = {
-  gruen: { text: 'erhöhen', icon: '↑', rang: 0 },
-  rot: { text: 'prüfen', icon: '!', rang: 1 },
-  gelb: { text: 'weiter', icon: '→', rang: 2 },
-  grau: { text: 'halten', icon: '–', rang: 3 },
+  gruen: { text: tx('amp.gruen'), icon: '↑', rang: 0 },
+  rot: { text: tx('amp.rot'), icon: '!', rang: 1 },
+  gelb: { text: tx('amp.gelb'), icon: '→', rang: 2 },
+  grau: { text: tx('amp.grau'), icon: '–', rang: 3 },
 };
 
 function zeichneAmpel(tage, mapping, el) {
@@ -219,14 +219,14 @@ function zeichneAmpel(tage, mapping, el) {
     return `<div class="ampel-zeile">
       <span class="pille st-${a.status}"><span aria-hidden="true">${s.icon}</span>${s.text}</span>
       <span class="ampel-name">${mapping.uebungen[a.id].name}
-        <small>${TAG_KURZ[a.tagNr]} · ${zahl(a.gewicht, a.gewicht % 1 ? 1 : 0)} kg × ${a.wdh.join(', ')}</small></span>
+        <small>${tagKurz(a.tagNr)} · ${zahl(a.gewicht, a.gewicht % 1 ? 1 : 0)} kg × ${a.wdh.join(', ')}</small></span>
       <span class="ampel-grund">${a.status === 'gruen' ? '' : a.grund}</span>
     </div>`;
   };
   const wichtig = liste.filter((a) => a.status === 'gruen' || a.status === 'rot');
   const rest = liste.filter((a) => a.status === 'gelb' || a.status === 'grau');
-  el.liste.innerHTML = (wichtig.length ? wichtig.map(zeile).join('') : '<p class="leise">Diese Woche nichts zu erhöhen oder zu prüfen.</p>') +
-    (rest.length ? `<details class="ampel-rest"><summary>${rest.length} weitere Übungen</summary>${rest.map(zeile).join('')}</details>` : '');
+  el.liste.innerHTML = (wichtig.length ? wichtig.map(zeile).join('') : `<p class="leise">${tx('amp.leer')}</p>`) +
+    (rest.length ? `<details class="ampel-rest"><summary>${tx('amp.weitere', { n: rest.length })}</summary>${rest.map(zeile).join('')}</details>` : '');
 }
 
 // ---------- Körpergewicht ----------
@@ -239,8 +239,8 @@ function zeichneKoerpergewicht(wochen, el) {
   if (!punkte.length) return;
   const erster = punkte[0], letzter = punkte.at(-1);
   const d = letzter.koerpergewicht - erster.koerpergewicht;
-  el.info.textContent = punkte.length < 2 ? 'Erst ein Wert eingetragen.'
-    : `${d === 0 ? '±0' : (d > 0 ? '+' : '−') + zahl(Math.abs(d), 1)} kg seit ${tm(erster.start)}`;
+  el.info.textContent = punkte.length < 2 ? tx('kg.einWert')
+    : tx('kg.seit', { d: d === 0 ? '±0' : (d > 0 ? '+' : '−') + zahl(Math.abs(d), 1), x: tm(erster.start) });
 
   const f = farben();
   const farbe = getComputedStyle(document.documentElement).getPropertyValue('--linie-1').trim();
@@ -250,7 +250,7 @@ function zeichneKoerpergewicht(wochen, el) {
     data: {
       labels: wochen.map((w) => tm(w.start)),
       datasets: [{
-        label: 'Körpergewicht',
+        label: tx('kg.titel'),
         data: wochen.map((w) => w.koerpergewicht ?? null),
         borderColor: farbe, backgroundColor: farbe, pointBackgroundColor: farbe,
         pointBorderColor: f.karte, pointBorderWidth: 2, pointRadius: 4, pointHoverRadius: 6,
@@ -274,7 +274,7 @@ function zeichneKoerpergewicht(wochen, el) {
         tooltip: {
           backgroundColor: f.karte, titleColor: f.text, bodyColor: f.text, borderColor: f.gitter, borderWidth: 1,
           padding: 8, displayColors: false,
-          callbacks: { title: (it) => `Woche ${it[0].label}`, label: (it) => `${zahl(it.raw, 1)} kg` },
+          callbacks: { title: (it) => tx('woche', { x: it[0].label }), label: (it) => `${zahl(it.raw, 1)} kg` },
         },
       },
     },
@@ -291,7 +291,7 @@ export function zeichneUebersicht(wochen, mapping, el, tage = []) {
   zeichneWaerme(wochen, mapping, el.waerme);
   zeichneAmpel(tage, mapping, el.ampel);
   if (typeof Chart === 'undefined') {
-    el.rahmen.textContent = 'Chart.js wurde nicht geladen (offline?).';
+    el.rahmen.textContent = tx('chart.fehlt');
     return;
   }
   // Balken nur zeichnen, wenn der Verlauf aufgeklappt ist (zugeklappt hat das Canvas keine Größe)
@@ -443,7 +443,7 @@ function zeichneE1rm(wochen, mapping, el) {
           backgroundColor: f.karte, titleColor: f.text, bodyColor: f.text,
           borderColor: f.gitter, borderWidth: 1, padding: 8, boxPadding: 4, usePointStyle: true,
           callbacks: {
-            title: (items) => `Woche ${items[0].label}`,
+            title: (items) => tx('woche', { x: items[0].label }),
             label: (it) => ` ${it.dataset.label}: ${zahl(it.raw, 1)} kg`,
           },
         },
@@ -453,22 +453,22 @@ function zeichneE1rm(wochen, mapping, el) {
 
   // Zusammenfassung je Übung (zugleich Tabellenansicht)
   el.tabelle.innerHTML = auswahl.length ? `<table class="e1rm-tab">
-    <thead><tr><th>Übung</th><th>Aktuell</th><th>Seit Beginn</th></tr></thead><tbody>
+    <thead><tr><th>${tx('e1rm.uebung')}</th><th>${tx('e1rm.aktuell')}</th><th>${tx('e1rm.seit')}</th></tr></thead><tbody>
     ${auswahl.map(({ id, slot }) => {
       const t = trend(wochen.map((w) => w.bestE1rm[id] ?? null));
       const plus = t.anzahl > 1 ? `${t.plus >= 0 ? '+' : '−'}${zahl(Math.abs(t.plus), 1)} kg` : '–';
-      const stagniert = t.seit >= 3 && !istKlein(id, mapping) ? `<span class="hinweis">⚠ seit ${t.seit} Wochen kein neues Bestes</span>` : '';
+      const stagniert = t.seit >= 3 && !istKlein(id, mapping) ? `<span class="hinweis">${tx('e1rm.stagniert', { n: t.seit })}</span>` : '';
       return `<tr><td><i style="background:${farbe[slot]}"></i>${name(id)}${stagniert}</td>
         <td>${zahl(t.jetzt, 1)} kg</td><td>${plus}</td></tr>`;
-    }).join('')}</tbody></table>` : '<p class="leise">Oben eine Übung antippen.</p>';
+    }).join('')}</tbody></table>` : `<p class="leise">${tx('e1rm.leer')}</p>`;
 
   // Körperfigur: Muskeln der zuletzt angetippten Übung
   const muskeln = fokus ? mapping.uebungen[fokus].muskeln : {};
-  const haupt = Object.entries(muskeln).filter(([, a]) => a >= 1).map(([m]) => mapping.muskelgruppen[m].name);
-  const neben = Object.entries(muskeln).filter(([, a]) => a < 1).map(([m]) => mapping.muskelgruppen[m].name);
+  const haupt = Object.entries(muskeln).filter(([, a]) => a >= 1).map(([m]) => muskelName(mapping, m));
+  const neben = Object.entries(muskeln).filter(([, a]) => a < 1).map(([m]) => muskelName(mapping, m));
   el.figur.innerHTML = figurSVG(muskeln);
   el.muskeln.innerHTML = fokus ? `<p class="figur-titel">${name(fokus)}</p>
     <p><i class="sw haupt"></i>${haupt.join(', ')}</p>
     ${neben.length ? `<p><i class="sw neben"></i>${neben.join(', ')}</p>` : ''}
-    <p class="leise klein">Zählt für die Sätze: nur der Hauptmuskel.</p>` : '';
+    <p class="leise klein">${tx('e1rm.zaehlt')}</p>` : '';
 }

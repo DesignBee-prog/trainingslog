@@ -4,6 +4,7 @@ import { zeichneUebersicht } from './uebersicht.js';
 import { vorlage, vorlagenMontag, merkeAufbau } from './vorlage.js';
 import { demoText } from './demo.js';
 import { zeichneVerlauf } from './verlauf.js';
+import { t, tn, tagKurz, muskelName, sprache, setzeSprache, uebersetzeSeite } from './i18n.js';
 
 // Demo-Modus (?demo): eigener Speicher, echte Daten bleiben unberührt
 const DEMO = new URLSearchParams(location.search).has('demo');
@@ -76,14 +77,14 @@ function zeichneAlles() {
 
 // ---------- Verlauf: bearbeiten / löschen ----------
 
-const tagName = (iso) => `${['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][new Date(iso + 'T00:00:00Z').getUTCDay()]} ${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}`;
+const tagName = (iso) => `${tagKurz(new Date(iso + 'T00:00:00Z').getUTCDay())} ${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}`;
 
 function zeigeBearbeiten() {
   const datum = localStorage.getItem(BEARBEITE_KEY);
   el.bearbeitenHinweis.hidden = !datum;
   if (datum) {
-    el.bearbeitenHinweis.innerHTML = `Du korrigierst <b>${tagName(datum)}</b>. Speichern ersetzt den Tag. ` +
-      '<button type="button" class="klein" id="bearbeiten-abbrechen">Abbrechen</button>';
+    el.bearbeitenHinweis.innerHTML = t('bearbeiten.hinweis', { tag: tagName(datum) }) +
+      ` <button type="button" class="klein" id="bearbeiten-abbrechen">${t('bearbeiten.abbrechen')}</button>`;
     $('bearbeiten-abbrechen').onclick = verwerfen;
   }
 }
@@ -91,7 +92,7 @@ function zeigeBearbeiten() {
 function bearbeiten(datum) {
   const tag = daten.tage.find((t) => t.datum === datum);
   if (!tag) return;
-  if (el.eingabe.value.trim() && !confirm('Im Eingabefeld steht schon Text. Durch diesen Tag ersetzen?')) return;
+  if (el.eingabe.value.trim() && !confirm(t('bearbeiten.frage'))) return;
   el.eingabe.value = tag.roh;
   localStorage.setItem(BEARBEITE_KEY, datum);
   zeigeEditor(true);
@@ -101,7 +102,7 @@ function bearbeiten(datum) {
 }
 
 function loescheTag(datum) {
-  if (!confirm(`${tagName(datum)} löschen?`)) return;
+  if (!confirm(t('tag.loeschen', { tag: tagName(datum) }))) return;
   daten.tage = daten.tage.filter((t) => t.datum !== datum);
   sichern();
 }
@@ -109,19 +110,19 @@ function loescheTag(datum) {
 function zeigeBestand() {
   const n = daten.tage.length;
   el.bestand.textContent = n
-    ? `${n === 1 ? '1 Trainingstag' : n + ' Trainingstage'} gespeichert, ${tm(daten.tage[0].datum)}${daten.tage[0].datum.slice(0, 4)} bis ${tm(daten.tage[n - 1].datum)}${daten.tage[n - 1].datum.slice(0, 4)}.`
-    : 'Noch nichts gespeichert.';
+    ? t('bestand', { x: tn('n.trainingstag', n), von: tm(daten.tage[0].datum) + daten.tage[0].datum.slice(0, 4),
+      bis: tm(daten.tage[n - 1].datum) + daten.tage[n - 1].datum.slice(0, 4) })
+    : t('bestand.leer');
 }
 
 // ---------- Vorschau ----------
 
-const zahl = (n, ein, mehr) => `${n} ${n === 1 ? ein : mehr}`;
 const fmt = (x) => String(x).replace('.', ',');
 const anteil = (x) => ({ 1: '1', 0.5: '½', 0.25: '¼', 0.75: '¾' }[x] ?? fmt(x));
 
 function muskelText(muskeln) {
   return Object.entries(muskeln)
-    .map(([m, f]) => `${mapping.muskelgruppen[m]?.name ?? m} ${anteil(f)}`)
+    .map(([m, f]) => `${muskelName(mapping, m)} ${anteil(f)}`)
     .join(' · ');
 }
 
@@ -133,20 +134,20 @@ function zeile(z) {
 
   if (z.typ === 'kopf' && !z.fehler) {
     div.classList.add('kopf');
-    mitte = `${z.wochentag} ${z.datum.slice(8, 10)}.${z.datum.slice(5, 7)}.`;
+    mitte = `${tagKurz(new Date(z.datum + 'T00:00:00Z').getUTCDay())} ${z.datum.slice(8, 10)}.${z.datum.slice(5, 7)}.`;
     rechts = esc(z.label);
   } else if (z.typ === 'gewicht' && !z.fehler) {
-    mitte = 'Körpergewicht';
+    mitte = t('v.kg');
     rechts = `${fmt(z.kg)} kg`;
   } else if (z.typ === 'uebung' && z.id) {
-    mitte = esc(z.kanon) + (z.einseitig ? `<span class="marke">${z.einseitig}</span>` : '');
-    rechts = `${z.gewicht === null ? 'ohne Gewicht' : fmt(z.gewicht) + ' kg'} × ${z.wdh.join(', ')}`;
+    mitte = esc(z.kanon) + (z.einseitig ? `<span class="marke">${t('seite.' + z.einseitig)}</span>` : '');
+    rechts = `${z.gewicht === null ? t('v.ohneGewicht') : fmt(z.gewicht) + ' kg'} × ${z.wdh.join(', ')}`;
     info = muskelText(z.muskeln);
   } else if (z.typ === 'offen') {
     div.classList.add('offen');
-    mitte = z.kgZeile ? 'Körpergewicht' : esc(z.kanon);
+    mitte = z.kgZeile ? t('v.kg') : esc(z.kanon);
     rechts = z.gewicht != null ? `${fmt(z.gewicht)} kg` : '';
-    info = 'nicht ausgefüllt – wird nicht gespeichert';
+    info = t('v.offen');
   } else if (z.typ === 'abschnitt') {
     div.classList.add('abschnitt');
     mitte = esc(z.raw.trim());
@@ -180,19 +181,19 @@ function aktualisiere() {
   const nUeb = ergebnis.tage.reduce((s, t) => s + t.uebungen.length, 0);
   const nSaetze = ergebnis.tage.reduce((s, t) => s + t.uebungen.reduce((a, u) => a + u.wdh.length, 0), 0);
   const teile = [];
-  if (ergebnis.tage.length) teile.push([zahl(ergebnis.tage.length, 'Tag', 'Tage'), zahl(nUeb, 'Übung', 'Übungen'), zahl(nSaetze, 'Satz', 'Sätze')].join(', '));
-  if (ergebnis.fehlerAnzahl) teile.push(`<span class="rot">${zahl(ergebnis.fehlerAnzahl, 'Zeile', 'Zeilen')} nicht verstanden</span>`);
-  if (ergebnis.offenAnzahl) teile.push(`${zahl(ergebnis.offenAnzahl, 'Zeile', 'Zeilen')} nicht ausgefüllt`);
-  if (ergebnis.warnAnzahl) teile.push(`<span class="gelb">${zahl(ergebnis.warnAnzahl, 'Warnung', 'Warnungen')}</span>`);
+  if (ergebnis.tage.length) teile.push([tn('n.tag', ergebnis.tage.length), tn('n.uebung', nUeb), tn('n.satz', nSaetze)].join(', '));
+  if (ergebnis.fehlerAnzahl) teile.push(`<span class="rot">${t('sum.nichtVerstanden', { x: tn('n.zeile', ergebnis.fehlerAnzahl) })}</span>`);
+  if (ergebnis.offenAnzahl) teile.push(t('sum.nichtAusgefuellt', { x: tn('n.zeile', ergebnis.offenAnzahl) }));
+  if (ergebnis.warnAnzahl) teile.push(`<span class="gelb">${tn('n.warnung', ergebnis.warnAnzahl)}</span>`);
   el.zusammenfassung.innerHTML = teile.join(' · ');
 
   if (!ergebnis.tage.length && ergebnis.offenAnzahl && !ergebnis.fehlerAnzahl) {
-    el.zusammenfassung.innerHTML = 'Noch nichts ausgefüllt – ist das die leere Vorlage?';
+    el.zusammenfassung.innerHTML = t('sum.leereVorlage');
   }
   el.speichern.disabled = ergebnis.tage.length === 0;
   el.speichern.textContent = ergebnis.fehlerAnzahl
-    ? `Speichern (${ergebnis.fehlerAnzahl === 1 ? '1 rote Zeile fällt' : ergebnis.fehlerAnzahl + ' rote Zeilen fallen'} weg)`
-    : 'Speichern';
+    ? (ergebnis.fehlerAnzahl === 1 ? t('editor.rot1') : t('editor.rotN', { n: ergebnis.fehlerAnzahl }))
+    : t('editor.speichern');
 }
 
 // ---------- Speichern ----------
@@ -201,8 +202,7 @@ function speichern() {
   const { tage, fehlerAnzahl } = ergebnis;
   if (!tage.length) return;
 
-  if (fehlerAnzahl && !confirm(
-    `${fehlerAnzahl === 1 ? '1 rote Zeile wird' : fehlerAnzahl + ' rote Zeilen werden'} NICHT gespeichert.\n\nTrotzdem speichern?`)) return;
+  if (fehlerAnzahl && !confirm(fehlerAnzahl === 1 ? t('frage.rot1') : t('frage.rotN', { n: fehlerAnzahl }))) return;
 
   // Beim Korrigieren: Der bearbeitete Tag wird ohne Rückfrage ersetzt –
   // auch wenn das Datum im Kopf geändert wurde (dann fällt der alte weg).
@@ -210,10 +210,9 @@ function speichern() {
   const vorhanden = new Set(daten.tage.map((t) => t.datum));
   const ueberschrieben = tage.filter((t) => vorhanden.has(t.datum)).map((t) => t.datum);
   const nachfragen = ueberschrieben.filter((d) => d !== bearbeitet);
-  if (nachfragen.length && !confirm(
-    `Diese Tage gibt es schon und werden ersetzt:\n${nachfragen.map(tagName).join('\n')}\n\nWeiter?`)) return;
+  if (nachfragen.length && !confirm(t('frage.ersetzen', { liste: nachfragen.map(tagName).join('\n') }))) return;
   const alterWeg = bearbeitet && !tage.some((t) => t.datum === bearbeitet);
-  if (alterWeg && !confirm(`Das Datum wurde geändert. ${tagName(bearbeitet)} wird gelöscht und durch ${tage.map((t) => tagName(t.datum)).join(', ')} ersetzt.\n\nWeiter?`)) return;
+  if (alterWeg && !confirm(t('frage.datumGeaendert', { alt: tagName(bearbeitet), neu: tage.map((x) => tagName(x.datum)).join(', ') }))) return;
 
   const neu = new Map(tage.map((t) => [t.datum, t]));
   daten.tage = [...daten.tage.filter((t) => !neu.has(t.datum) && !(alterWeg && t.datum === bearbeitet)), ...neu.values()];
@@ -222,8 +221,8 @@ function speichern() {
   sichern();
 
   schliesseEditor();
-  melde(`✓ ${zahl(tage.length, 'Tag', 'Tage')} gespeichert` +
-    (ueberschrieben.length ? `, davon ${ueberschrieben.length} ersetzt.` : '.') + ' Unten „Sichern“ nicht vergessen.', 'ok');
+  melde(t('gespeichert', { x: tn('n.tag', tage.length) }) +
+    (ueberschrieben.length ? t('gespeichert.ersetzt', { n: ueberschrieben.length }) : '.') + t('gespeichert.sichern'), 'ok');
   el.eingabeKarte.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -263,11 +262,11 @@ async function einfuegen() {
   if (!text.trim()) {
     zeigeEditor(true);
     el.eingabe.focus();
-    melde('Zwischenablage leer oder nicht lesbar. Ins Textfeld tippen und „Einfügen“ wählen.');
+    melde(t('einfuegen.leer'));
     return;
   }
   const alt = el.eingabe.value.trim();
-  if (alt && alt !== text.trim() && !confirm('Der Text, der gerade drin ist, wird ersetzt. Weiter?')) return;
+  if (alt && alt !== text.trim() && !confirm(t('einfuegen.ersetzen'))) return;
   el.eingabe.value = text;
   aktualisiere();
   zeigeEditor(ergebnis.fehlerAnzahl > 0);
@@ -294,17 +293,16 @@ async function importieren(datei) {
   try {
     neu = JSON.parse(await datei.text());
     if (!Array.isArray(neu.tage) || neu.tage.some((t) => !t.datum || !Array.isArray(t.uebungen))) {
-      throw new Error('kein Trainingslog-Format');
+      throw new Error(t('import.format'));
     }
   } catch (e) {
-    melde(`Import fehlgeschlagen: ${e.message}`, 'fehler');
+    melde(t('import.fehler', { e: e.message }), 'fehler');
     return;
   }
-  if (daten.tage.length && !confirm(
-    `Die ${daten.tage.length} gespeicherten Tage werden durch ${neu.tage.length} Tage aus der Datei ersetzt.\n\nWeiter?`)) return;
+  if (daten.tage.length && !confirm(t('import.frage', { a: daten.tage.length, b: neu.tage.length }))) return;
   daten = { version: 1, tage: neu.tage, vorlagen: neu.vorlagen ?? {} };
   sichern();
-  melde(`${neu.tage.length} Tage importiert.`, 'ok');
+  melde(t('import.ok', { n: neu.tage.length }), 'ok');
 }
 
 // ---------- Vorlage ----------
@@ -321,8 +319,8 @@ function zeigeVorlageKnopf() {
   const { montag, hatVorbild } = vorlageJetzt();
   el.vorlageKnopf.disabled = !hatVorbild;
   el.vorlageAnsehen.hidden = !hatVorbild;
-  el.vorlageKnopfTitel.textContent = 'Vorlage kopieren';
-  el.vorlageKnopfText.textContent = hatVorbild ? `Woche ${tm(montag)}–${tm(plus6(montag))}` : 'nach der ersten Woche';
+  el.vorlageKnopfTitel.textContent = t('aktion.vorlage');
+  el.vorlageKnopfText.textContent = hatVorbild ? t('vorlage.woche', { von: tm(montag), bis: tm(plus6(montag)) }) : t('vorlage.ohne');
 }
 
 async function kopiereVorlage() {
@@ -334,44 +332,55 @@ async function kopiereVorlage() {
     zeigeVorlage(true);
     el.vorlageText.focus();
     el.vorlageText.select();
-    melde('Text ist markiert – über „Kopieren“ im Menü kopieren.');
+    melde(t('vorlage.markiert'));
     return;
   }
   el.vorlageKnopf.classList.add('erledigt');
-  el.vorlageKnopfTitel.textContent = '✓ Kopiert';
-  el.vorlageKnopfText.textContent = 'jetzt in Notizen einfügen';
+  el.vorlageKnopfTitel.textContent = t('vorlage.kopiert');
+  el.vorlageKnopfText.textContent = t('vorlage.kopiertText');
   clearTimeout(kopiereVorlage.t);
   kopiereVorlage.t = setTimeout(() => { el.vorlageKnopf.classList.remove('erledigt'); zeigeVorlageKnopf(); }, 3000);
 }
 
 function zeigeVorlage(immer = false) {
-  if (!immer && !el.vorlageBereich.hidden) { el.vorlageBereich.hidden = true; el.vorlageAnsehen.textContent = 'Vorlage ansehen'; return; }
+  if (!immer && !el.vorlageBereich.hidden) { el.vorlageBereich.hidden = true; el.vorlageAnsehen.textContent = t('link.vorlageAn'); return; }
   const { montag, text } = vorlageJetzt();
-  el.vorlageTitel.textContent = `Vorlage für ${tm(montag)}–${tm(plus6(montag))}`;
+  el.vorlageTitel.textContent = t('vorlage.titel', { von: tm(montag), bis: tm(plus6(montag)) });
   el.vorlageText.value = text;
   el.vorlageText.rows = Math.min(24, text.split('\n').length);
   el.vorlageBereich.hidden = false;
-  el.vorlageAnsehen.textContent = 'Vorlage ausblenden';
+  el.vorlageAnsehen.textContent = t('link.vorlageAus');
 }
 
 function allesLoeschen() {
   if (!daten.tage.length) return;
-  if (!confirm(`Alle ${daten.tage.length} gespeicherten Tage löschen?\n\nDas lässt sich nur mit einer Sicherung rückgängig machen.`)) return;
+  if (!confirm(t('loeschen.frage', { n: daten.tage.length }))) return;
   daten = { version: 1, tage: [], vorlagen: {} };
   localStorage.removeItem(BEARBEITE_KEY);
   sichern();
   zeigeBearbeiten();
-  melde('Alle Daten gelöscht.', 'ok');
+  melde(t('loeschen.ok'), 'ok');
+}
+
+// ---------- Sprache ----------
+
+function zeigeSprachen() {
+  document.querySelectorAll('[data-sprache]').forEach((b) => {
+    const an = b.dataset.sprache === sprache;
+    b.setAttribute('aria-pressed', an);
+    b.onclick = () => { if (!an) setzeSprache(b.dataset.sprache); };
+  });
 }
 
 // ---------- Start ----------
 
 async function start() {
+  uebersetzeSeite();
+  zeigeSprachen();
   try {
     mapping = await ladeJson('data/mapping.json');
   } catch (e) {
-    el.zusammenfassung.innerHTML = `<span class="rot">Mapping nicht geladen (${esc(e.message)}). ` +
-      `Läuft die Seite über einen Webserver?</span>`;
+    el.zusammenfassung.innerHTML = `<span class="rot">${t('mapping.fehler', { e: esc(e.message) })}</span>`;
     return;
   }
   idx = buildIndex(mapping);

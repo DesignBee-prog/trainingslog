@@ -21,7 +21,7 @@ const PLAN = {
   5: ['SIRT BİCEPS + BACAK', [
     'Sırt', ['Pulldown', 66, 3, 3.5], ['Row', 41, 2, 2], 'Bizeps (Supersatz)',
     ['Biceps Ez Curl', 9, 2, 1], ['HammerCurl', 11, 2, 1.25, true], ['SpiderCurl', 9, 2, 1.2, true],
-    'Bacak', ['BSS', 14, 3, 2], ['Beinbeuger', 41, 2, 2],
+    'Bacak', ['Beinstrecker', 45, 3, 2.5], ['Beinbeuger', 41, 2, 2],
   ]],
   6: ['GÖĞÜS TRİCEPS OMUZ', [
     'Omuz-Triceps', ['Lateral raise cable', 4.6, 3, 1.1], ['Cable Cross', 4.6, 2, 1.1], ['Omuz Press', 36, 2, 2],

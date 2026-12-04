@@ -22,7 +22,7 @@ BSS 16 10,9
 ## 2026-12-01
 Squat 70 9,8`, mapping);
   const s = harteSaetze(tage, mapping);
-  assert.deepEqual(s['2026-11-23'], { ruecken: 5, bizeps: 3, quadrizeps: 2 });
+  assert.deepEqual(s['2026-11-23'], { ruecken: 5, bizeps: 3, gesaess: 2 }); // BSS: Gesäß ist Hauptmuskel
   assert.deepEqual(s['2026-11-30'], { quadrizeps: 2 });
 });
 
@@ -62,7 +62,7 @@ Bankdrücken 60 8`, mapping);
   assert.equal(w2.koerpergewicht, null);
   // Squat 60×12 > 60×10 -> Rekord. BSS schlechter, Bankdrücken neu -> kein Rekord
   assert.deepEqual(w2.rekorde.map((r) => r.id), ['squat']);
-  assert.deepEqual(w2.muskeln, { quadrizeps: 3, brust: 1 });
+  assert.deepEqual(w2.muskeln, { quadrizeps: 2, gesaess: 1, brust: 1 });
   assert.equal(w2.bestE1rm.squat, 60 * (1 + 12 / 30));
   assert.equal(w1.bestE1rm.bauch, undefined); // ohne Gewicht kein 1RM
 });

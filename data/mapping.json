@@ -156,16 +156,16 @@
       }
     },
     "bss": {
-      "name": "Bulgarian Split Squat",
+      "name": "BSS",
       "synonyme": [
-        "BSS",
+        "Bulgarian Split Squat",
         "Bulgarische Kniebeuge",
         "Split Squat"
       ],
       "einbeinig": true,
       "muskeln": {
-        "quadrizeps": 1.0,
-        "gesaess": 0.5
+        "gesaess": 1.0,
+        "quadrizeps": 0.5
       }
     },
     "wadenheben": {

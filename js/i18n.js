@@ -125,7 +125,7 @@ const DE = {
       <p><b>Sonntag – Woche eintragen</b></p>
       <ol>
         <li>In Notizen alles auswählen und kopieren. In der App „Woche einfügen“ tippen (iPhone fragt einmal „Einfügen“).</li>
-        <li>Vorschau prüfen. <b>Rot</b>: nicht verstanden, korrigieren. <b>Gelb</b>: verstanden, aber prüfen. <b>Grau</b>: leer, wird nicht gespeichert (z. B. Hammer-Curl, wenn du Spider-Curl gemacht hast).</li>
+        <li>Vorschau prüfen. <b>Rot</b>: nicht verstanden, korrigieren. <b>Gelb</b>: verstanden, aber prüfen. <b>Grau</b>: leer, wird nicht gespeichert (z. B. eine Übung, die du ausgelassen hast).</li>
         <li>Speichern, dann unten „Sichern“ → „In Dateien sichern“ → iCloud Drive.</li>
         <li>Danach gleich die Vorlage für die nächste Woche holen.</li>
       </ol>
@@ -135,8 +135,8 @@ const DE = {
       <pre>PAZARTESİ 30.11.2026 – BACAK KARIN
 KG 78,5
 Squat 70kg (9,8,6)
-*HammerCurl 12.5kg (,)</pre>
-      <p>Tageskopf mit Datum. Übung, Gewicht, Wiederholungen in Klammern. Leere Klammer = nicht gemacht. Eckige Klammern [..] und ↑ werden beim Einlesen ignoriert. Zwischenüberschriften wie „Sırt“ oder „Bizeps“ werden erkannt.</p>`,
+Beinbeuger 45kg (,)</pre>
+      <p>Tageskopf mit Datum. Übung, Gewicht, Wiederholungen in Klammern. Leere Klammer = nicht gemacht, wird nicht gespeichert. Eckige Klammern [..] und ↑ werden beim Einlesen ignoriert. Zwischenüberschriften wie „Sırt“ oder „Bizeps“ werden erkannt.</p>`,
 };
 
 const TR = {
@@ -234,7 +234,7 @@ const TR = {
       <p><b>Pazar – haftayı kaydet</b></p>
       <ol>
         <li>Notlar’da hepsini seç ve kopyala. Uygulamada „Haftayı yapıştır“a dokun (iPhone bir kez „Yapıştır“ diye sorar).</li>
-        <li>Önizlemeyi kontrol et. <b>Kırmızı</b>: anlaşılmadı, düzelt. <b>Sarı</b>: anlaşıldı ama kontrol et. <b>Gri</b>: boş, kaydedilmez (örn. Spider-Curl yaptıysan Hammer-Curl).</li>
+        <li>Önizlemeyi kontrol et. <b>Kırmızı</b>: anlaşılmadı, düzelt. <b>Sarı</b>: anlaşıldı ama kontrol et. <b>Gri</b>: boş, kaydedilmez (örn. atladığın bir egzersiz).</li>
         <li>Kaydet, sonra aşağıda „Yedekle“ → „Dosyalar’a Kaydet“ → iCloud Drive.</li>
         <li>Ardından hemen gelecek haftanın şablonunu al.</li>
       </ol>
@@ -244,8 +244,8 @@ const TR = {
       <pre>PAZARTESİ 30.11.2026 – BACAK KARIN
 KG 78,5
 Squat 70kg (9,8,6)
-*HammerCurl 12.5kg (,)</pre>
-      <p>Tarihli gün başlığı. Egzersiz, ağırlık, parantez içinde tekrarlar. Boş parantez = yapılmadı. Köşeli parantez [..] ve ↑ okunurken yok sayılır. „Sırt“ ya da „Bizeps“ gibi ara başlıklar tanınır.</p>`,
+Beinbeuger 45kg (,)</pre>
+      <p>Tarihli gün başlığı. Egzersiz, ağırlık, parantez içinde tekrarlar. Boş parantez = yapılmadı, kaydedilmez. Köşeli parantez [..] ve ↑ okunurken yok sayılır. „Sırt“ ya da „Bizeps“ gibi ara başlıklar tanınır.</p>`,
 };
 
 const WOERTER = { de: DE, tr: TR };

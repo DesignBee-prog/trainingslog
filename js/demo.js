@@ -11,7 +11,7 @@ const PLAN = {
   ]],
   2: ['SIRT BİCEPS', [
     'Sırt', ['Pulldown', 66, 3, 3.5], ['Row', 41, 2, 2], 'Bizeps',
-    ['Biceps Ez Curl', 9, 2, 1], ['HammerCurl', 11, 2, 1.25, true], ['SpiderCurl', 6.8, 2, 1.1, true], ['Shrugs', 27, 2, 3],
+    ['Biceps Ez Curl', 9, 2, 1], ['SpiderCurl', 6.8, 2, 1.1], ['Shrugs', 27, 2, 3],
   ]],
   3: ['GÖĞÜS TRİCEPS OMUZ', [
     'Omuz-Triceps', ['Lateral raise cable', 4.6, 3, 1.1], ['Cable Cross', 4.6, 2, 1.1], ['Omuz Press', 36, 2, 2],
@@ -20,8 +20,8 @@ const PLAN = {
   4: ['PAUSE', []],
   5: ['SIRT BİCEPS + BACAK', [
     'Sırt', ['Pulldown', 66, 3, 3.5], ['Row', 41, 2, 2], 'Bizeps (Supersatz)',
-    ['Biceps Ez Curl', 9, 2, 1], ['HammerCurl', 11, 2, 1.25, true], ['SpiderCurl', 9, 2, 1.2, true],
-    'Bacak', ['Beinstrecker', 45, 3, 2.5], ['Beinbeuger', 41, 2, 2],
+    ['Biceps Ez Curl', 9, 2, 1], ['HammerCurl', 11, 2, 1.25],
+    'Bacak', ['Beinstrecker sgl.', 29, 2, 1.5], ['Beinbeuger', 41, 2, 2],
   ]],
   6: ['GÖĞÜS TRİCEPS OMUZ', [
     'Omuz-Triceps', ['Lateral raise cable', 4.6, 3, 1.1], ['Cable Cross', 4.6, 2, 1.1], ['Omuz Press', 36, 2, 2],
@@ -58,7 +58,6 @@ export function demoText(bisMontag, wochen = 6) {
   const bloecke = [];
 
   for (let w = 0; w < wochen; w++) {
-    const curlHammer = w % 2 === 0; // Hammer und Spider im Wechsel
     for (let t = 0; t < 7; t++) {
       const d = new Date(start);
       d.setUTCDate(d.getUTCDate() + 7 * w + t);
@@ -71,20 +70,14 @@ export function demoText(bisMontag, wochen = 6) {
       }
       for (const u of uebungen) {
         if (typeof u === 'string') { zeilen.push(u); continue; }
-        const [name, g0, saetze, schritt, stern] = u;
-        const pre = stern ? '*' : '';
-        if (stern && (name === 'HammerCurl') !== curlHammer) {
-          const s = stand.get(`${nr}|${name}`);
-          zeilen.push(`${pre}${name} ${rund(s?.gewicht ?? g0)}kg (${','.repeat(saetze - 1)})`);
-          continue;
-        }
+        const [name, g0, saetze, schritt] = u;
         const key = `${nr}|${name}`;
         const s = stand.get(key) ?? { gewicht: g0, erste: ganz(8, 10) };
         // Fortschritt: erster Satz +0..2 Wdh.; alle Sätze >= 12 -> nächste Woche schwerer
         const wdh = [];
         for (let i = 0; i < saetze; i++) wdh.push(Math.max(4, s.erste - i * ganz(1, 2)));
         if (STAGNIERT.has(name)) { wdh[0] = 7 + ganz(-1, 0); if (wdh[1]) wdh[1] = 5 + ganz(0, 1); }
-        zeilen.push(`${pre}${name} ${rund(s.gewicht)}kg (${wdh.join(',')})`);
+        zeilen.push(`${name} ${rund(s.gewicht)}kg (${wdh.join(',')})`);
         if (!STAGNIERT.has(name)) {
           if (wdh.every((x) => x >= 12)) { s.gewicht += schritt; s.erste = ganz(11, 12); }
           else s.erste += ganz(1, 2);

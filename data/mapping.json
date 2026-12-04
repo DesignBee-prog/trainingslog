@@ -164,8 +164,8 @@
       ],
       "einbeinig": true,
       "muskeln": {
-        "gesaess": 1.0,
-        "quadrizeps": 0.5
+        "quadrizeps": 1.0,
+        "gesaess": 0.5
       }
     },
     "wadenheben": {

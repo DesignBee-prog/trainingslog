@@ -294,6 +294,7 @@ export function zeichneUebersicht(wochen, mapping, el, tage = []) {
     el.rahmen.textContent = tx('chart.fehlt');
     return;
   }
+  Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
   // Balken nur zeichnen, wenn der Verlauf aufgeklappt ist (zugeklappt hat das Canvas keine Größe)
   if (!el.details.dataset.lauscht) {
     el.details.dataset.lauscht = '1';

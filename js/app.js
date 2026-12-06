@@ -4,6 +4,7 @@ import { zeichneUebersicht } from './uebersicht.js';
 import { vorlage, vorlagenMontag, merkeAufbau } from './vorlage.js';
 import { demoText } from './demo.js';
 import { zeichneVerlauf } from './verlauf.js';
+import { haptikAn, erfolg } from './haptik.js';
 import { t, tn, tagKurz, muskelName, sprache, setzeSprache, uebersetzeSeite } from './i18n.js';
 
 // Demo-Modus (?demo): eigener Speicher, echte Daten bleiben unberührt
@@ -221,6 +222,7 @@ function speichern() {
   sichern();
 
   schliesseEditor();
+  erfolg();
   melde(t('gespeichert', { x: tn('n.tag', tage.length) }) +
     (ueberschrieben.length ? t('gespeichert.ersetzt', { n: ueberschrieben.length }) : '.') + t('gespeichert.sichern'), 'ok');
   el.eingabeKarte.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -270,6 +272,7 @@ async function einfuegen() {
   el.eingabe.value = text;
   aktualisiere();
   zeigeEditor(ergebnis.fehlerAnzahl > 0);
+  if (!ergebnis.fehlerAnzahl) erfolg();
 }
 
 async function exportieren() {
@@ -335,6 +338,7 @@ async function kopiereVorlage() {
     melde(t('vorlage.markiert'));
     return;
   }
+  erfolg();
   el.vorlageKnopf.classList.add('erledigt');
   el.vorlageKnopfTitel.textContent = t('vorlage.kopiert');
   el.vorlageKnopfText.textContent = t('vorlage.kopiertText');
@@ -377,6 +381,7 @@ function zeigeSprachen() {
 async function start() {
   uebersetzeSeite();
   zeigeSprachen();
+  haptikAn();
   try {
     mapping = await ladeJson('data/mapping.json');
   } catch (e) {

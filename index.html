@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="icon" href="icons/logo.svg" type="image/svg+xml">
   <link rel="icon" href="icons/icon-192.png" sizes="192x192">
-  <link rel="stylesheet" href="css/style.css?v=3">
+  <link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
   <main>
@@ -99,7 +99,14 @@ Beinbeuger 45kg (,)</pre>
       <p id="wochentitel" class="wochentitel"></p>
       <div id="kacheln" class="kacheln"></div>
 
-      <div class="karte viz">
+      <div class="reiter" role="tablist">
+        <button type="button" role="tab" data-reiter="muskeln" data-i18n="reiter.muskeln">Muskeln</button>
+        <button type="button" role="tab" data-reiter="e1rm">1RM</button>
+        <button type="button" role="tab" data-reiter="amp" data-i18n="reiter.amp">Progression</button>
+        <button type="button" role="tab" data-reiter="verlauf" data-i18n="reiter.verlauf">Verlauf</button>
+      </div>
+
+      <div class="karte viz" data-panel="muskeln" role="tabpanel">
         <h2 data-i18n="hs.titel">Harte Sätze diese Woche</h2>
         <p class="leise" data-i18n="hs.text">Nur Hauptmuskel. Auf einen Muskel tippen.</p>
         <div id="waerme-figur" class="waerme"></div>
@@ -120,7 +127,7 @@ Beinbeuger 45kg (,)</pre>
         </details>
       </div>
 
-      <div class="karte viz">
+      <div class="karte viz" data-panel="e1rm" role="tabpanel">
         <h2 data-i18n="e1rm.titel">Geschätztes 1RM</h2>
         <p class="leise" data-i18n="e1rm.text">Bester Satz pro Woche, nach Epley. Bis zu 3 Übungen.</p>
         <div id="e1rm-chips" class="chips"></div>
@@ -135,7 +142,7 @@ Beinbeuger 45kg (,)</pre>
         </details>
       </div>
 
-      <div class="karte">
+      <div class="karte" data-panel="amp" role="tabpanel">
         <h2 data-i18n="amp.titel">Progression</h2>
         <p class="leise" data-i18n="amp.text">Letzte Einheit je Übung und Wochentag. ↑ steht auch in der nächsten Vorlage.</p>
         <div id="ampel-zusammenfassung" class="ampel-summe"></div>
@@ -145,13 +152,13 @@ Beinbeuger 45kg (,)</pre>
         </details>
       </div>
 
-      <div class="karte viz" id="kg-karte" hidden>
+      <div class="karte viz" id="kg-karte" data-panel="verlauf" role="tabpanel" hidden>
         <h2 data-i18n="kg.titel">Körpergewicht</h2>
         <p id="kg-info" class="leise"></p>
         <div class="diagramm" style="height: 160px"><canvas id="kg-diagramm" role="img" data-i18n-aria="kg.aria" aria-label="Körpergewicht pro Woche"></canvas></div>
       </div>
 
-      <div class="karte">
+      <div class="karte" data-panel="verlauf" role="tabpanel">
         <h2 data-i18n="verl.titel">Verlauf</h2>
         <p class="leise" data-i18n="verl.text">Woche antippen zum Aufklappen.</p>
         <div id="verlauf-liste" class="verlauf-liste"></div>
@@ -176,6 +183,6 @@ Beinbeuger 45kg (,)</pre>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.js"></script>
-  <script type="module" src="js/app.js?v=3"></script>
+  <script type="module" src="js/app.js?v=4"></script>
 </body>
 </html>

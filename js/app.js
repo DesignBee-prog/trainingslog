@@ -378,10 +378,24 @@ function zeigeSprachen() {
 
 // ---------- Start ----------
 
+/** Reiter unter den Kacheln: immer nur eine Karte sichtbar. Auswahl bleibt gespeichert. */
+function reiterAn() {
+  const knoepfe = [...document.querySelectorAll('[data-reiter]')];
+  const zeige = (r) => {
+    knoepfe.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.reiter === r)));
+    document.querySelectorAll('[data-panel]').forEach((p) => p.classList.toggle('panel-aus', p.dataset.panel !== r));
+    localStorage.setItem('trainingslog.reiter', r);
+  };
+  knoepfe.forEach((b) => b.addEventListener('click', () => zeige(b.dataset.reiter)));
+  const gemerkt = localStorage.getItem('trainingslog.reiter');
+  zeige(knoepfe.some((b) => b.dataset.reiter === gemerkt) ? gemerkt : 'muskeln');
+}
+
 async function start() {
   uebersetzeSeite();
   zeigeSprachen();
   haptikAn();
+  reiterAn();
   try {
     mapping = await ladeJson('data/mapping.json');
   } catch (e) {

@@ -440,4 +440,5 @@ details[open] > :not(summary) { animation: auftauchen 0.35s var(--sanft) both; }
 .anleitung > summary::after { content: '›'; color: var(--leise); font-size: 1.3rem; transition: transform 0.25s var(--sanft); }
 .anleitung[open] > summary::after { transform: rotate(90deg); }
 .marke-titel { display: flex; align-items: center; gap: 10px; }
-.marke-titel .zeichen { width: 36px; height: 36px; flex: none; border-radius: 9px; box-shadow: 0 6px 18px -8px rgba(200, 242, 60, 0.6); }
+.marke-titel { font-weight: 900; font-size: 1.6rem; letter-spacing: 0.02em; }
+.marke-titel .zeichen { width: 40px; height: 40px; flex: none; border-radius: 10px; box-shadow: 0 6px 18px -8px rgba(200, 242, 60, 0.5); }

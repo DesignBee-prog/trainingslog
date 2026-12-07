@@ -30,7 +30,7 @@ const DE = {
   'tage.kurz': ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'],
   'tage.lang': ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'],
 
-  'titel': 'Nextset',
+  'titel': 'Next Set',
   'sprache.de': 'Deutsch', 'sprache.tr': 'Türkçe',
   'demo.banner': 'Demo mit erfundenen Daten – deine echten Daten bleiben unberührt.',
   'demo.ende': 'Demo beenden',
@@ -66,7 +66,7 @@ const DE = {
   'daten': 'Daten', 'daten.import': 'Importieren', 'daten.sichern': 'Sichern', 'daten.demo': 'Demo ansehen',
   'daten.loeschen': 'Alle Daten löschen',
   'bestand': '{x} gespeichert, {von} bis {bis}.', 'bestand.leer': 'Noch nichts gespeichert.',
-  'import.fehler': 'Import fehlgeschlagen: {e}', 'import.format': 'keine Nextset-Sicherung',
+  'import.fehler': 'Import fehlgeschlagen: {e}', 'import.format': 'keine Next-Set-Sicherung',
   'import.frage': 'Die {a} gespeicherten Tage werden durch {b} Tage aus der Datei ersetzt.\n\nWeiter?',
   'import.ok': '{n} Tage importiert.',
   'loeschen.frage': 'Alle {n} gespeicherten Tage löschen?\n\nDas lässt sich nur mit einer Sicherung rückgängig machen.',
@@ -146,7 +146,7 @@ const TR = {
   'tage.kurz': ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'],
   'tage.lang': ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'],
 
-  'titel': 'Nextset',
+  'titel': 'Next Set',
   'demo.banner': 'Uydurma verilerle demo – gerçek verilerine dokunulmaz.',
   'demo.ende': 'Demodan çık',
 
@@ -178,7 +178,7 @@ const TR = {
   'daten': 'Veriler', 'daten.import': 'İçe aktar', 'daten.sichern': 'Yedekle', 'daten.demo': 'Demoyu gör',
   'daten.loeschen': 'Tüm verileri sil',
   'bestand': '{x} kayıtlı, {von} – {bis}.', 'bestand.leer': 'Henüz kayıt yok.',
-  'import.fehler': 'İçe aktarma başarısız: {e}', 'import.format': 'Nextset yedeği değil',
+  'import.fehler': 'İçe aktarma başarısız: {e}', 'import.format': 'Next Set yedeği değil',
   'import.frage': 'Kayıtlı {a} gün, dosyadaki {b} günle değiştirilecek.\n\nDevam edilsin mi?',
   'import.ok': '{n} gün içe aktarıldı.',
   'loeschen.frage': 'Kayıtlı {n} günün hepsi silinsin mi?\n\nBu sadece bir yedekle geri alınabilir.',

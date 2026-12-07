@@ -449,3 +449,11 @@ details[open] > :not(summary) { animation: auftauchen 0.35s var(--sanft) both; }
 .reiter button { flex: 1; min-width: 0; padding: 9px 4px; border: 0; border-radius: 999px; background: none; color: var(--leise); font: inherit; font-size: 0.88rem; font-weight: 600; white-space: nowrap; transition: background 0.2s, color 0.2s; }
 .reiter button[aria-selected="true"] { background: var(--akzent); color: var(--akzent-text); }
 .panel-aus { display: none !important; }
+
+/* Kacheln: vier in einer Zeile */
+.kacheln { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.kachel { padding: 11px 10px 10px; min-height: 0; border-radius: 16px; min-width: 0; }
+.kachel .titel { font-size: 0.68rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kachel .wert { font-size: 1.3rem; margin: 4px 0 0; white-space: nowrap; }
+.kachel .einheit { font-size: 0.7rem; }
+.kachel .vergleich { font-size: 0.7rem; margin-top: 2px; white-space: nowrap; }

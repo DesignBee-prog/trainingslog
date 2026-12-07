@@ -75,7 +75,7 @@ const DE = {
 
   // Übersicht
   'woche': 'Woche {x}', 'vgl.vorwoche': 'zur Vorwoche', 'vgl.woche': 'zur Woche {x}', 'vgl.erste': 'erste Woche',
-  'k.saetze': 'Sätze', 'k.tonnage': 'Tonnage', 'k.rekorde': 'Neue Rekorde', 'k.kg': 'Körpergewicht', 'k.kgLeer': 'nicht eingetragen',
+  'k.saetze': 'Sätze', 'k.tonnage': 'Tonnage', 'k.rekorde': 'Rekorde', 'k.kg': 'Gewicht', 'k.kgLeer': 'nicht eingetragen',
   'hs.titel': 'Harte Sätze diese Woche', 'hs.text': 'Nur Hauptmuskel. Auf einen Muskel tippen.',
   'hs.verlauf': 'Verlauf der letzten 4 Wochen', 'mehr.muskeln': 'Alle Muskeln', 'mehr.e1rm': 'Werte und Muskeln', 'mehr.uebungen': 'Übungen anzeigen', 'tabelle': 'Als Tabelle', 'hs.muskel': 'Muskel',
   'hs.aria': 'Harte Sätze pro Muskelgruppe, {n} Wochen. Werte in der Tabelle darunter.',
@@ -186,7 +186,7 @@ const TR = {
   'mapping.fehler': 'Egzersiz listesi yüklenemedi ({e}). Sayfa bir web sunucusundan mı açılıyor?',
 
   'woche': 'Hafta {x}', 'vgl.vorwoche': 'geçen haftaya göre', 'vgl.woche': '{x} haftasına göre', 'vgl.erste': 'ilk hafta',
-  'k.saetze': 'Set', 'k.tonnage': 'Tonaj', 'k.rekorde': 'Yeni rekor', 'k.kg': 'Vücut ağırlığı', 'k.kgLeer': 'girilmedi',
+  'k.saetze': 'Set', 'k.tonnage': 'Tonaj', 'k.rekorde': 'Rekor', 'k.kg': 'Kilo', 'k.kgLeer': 'girilmedi',
   'hs.titel': 'Bu haftaki zor setler', 'hs.text': 'Sadece ana kas. Bir kasa dokun.',
   'hs.verlauf': 'Son 4 hafta', 'mehr.muskeln': 'Tüm kaslar', 'mehr.e1rm': 'Değerler ve kaslar', 'mehr.uebungen': 'Egzersizleri göster', 'tabelle': 'Tablo olarak', 'hs.muskel': 'Kas',
   'hs.aria': 'Kas grubu başına zor setler, {n} hafta. Değerler aşağıdaki tabloda.',

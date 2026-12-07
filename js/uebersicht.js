@@ -22,12 +22,12 @@ const kurzName = (start) => tm(start); // Montag reicht in der Legende
 
 // ---------- Kacheln ----------
 
-function vergleich(jetzt, vorher, stellen, einheit, vorName) {
+// Kurz, damit vier Kacheln in eine Zeile passen; worauf sich der Pfeil bezieht, steht im Wochentitel
+function vergleich(jetzt, vorher, stellen) {
   if (jetzt === null || vorher === null || vorher === undefined) return '&nbsp;';
   const d = Math.round((jetzt - vorher) * 10 ** stellen) / 10 ** stellen;
-  if (d === 0) return `= ${vorName}`;
-  const pfeil = d > 0 ? '▲' : '▼';
-  return `${pfeil} ${zahl(Math.abs(d), stellen)}${einheit} ${vorName}`;
+  if (d === 0) return '=';
+  return `${d > 0 ? '▲' : '▼'} ${zahl(Math.abs(d), stellen)}`;
 }
 
 function kachel(titel, wert, einheit, vergleichText) {
@@ -45,14 +45,14 @@ function zeichneKacheln(wochen, el) {
   const vorName = !v ? '' : v.start === plusTage(w.start, -7) ? tx('vgl.vorwoche') : tx('vgl.woche', { x: tm(v.start) });
   const t = (x) => x / 1000;
 
-  el.wochentitel.textContent = tx('woche', { x: wochenName(w.start) });
+  el.wochentitel.textContent = tx('woche', { x: wochenName(w.start) }) + (v ? ` · ▲▼ ${vorName}` : '');
   el.kacheln.innerHTML = [
-    kachel(tx('k.saetze'), zahl(w.saetze), '', v ? vergleich(w.saetze, v.saetze, 0, '', vorName) : tx('vgl.erste')),
-    kachel(tx('k.tonnage'), zahl(t(w.tonnage), 1), ' t', v ? vergleich(t(w.tonnage), t(v.tonnage), 1, ' t', vorName) : tx('vgl.erste')),
-    kachel(tx('k.rekorde'), zahl(w.rekorde.length), '', v ? vergleich(w.rekorde.length, v.rekorde.length, 0, '', vorName) : tx('vgl.erste')),
+    kachel(tx('k.saetze'), zahl(w.saetze), '', v ? vergleich(w.saetze, v.saetze, 0) : tx('vgl.erste')),
+    kachel(tx('k.tonnage'), zahl(t(w.tonnage), 1), ' t', v ? vergleich(t(w.tonnage), t(v.tonnage), 1) : tx('vgl.erste')),
+    kachel(tx('k.rekorde'), zahl(w.rekorde.length), '', v ? vergleich(w.rekorde.length, v.rekorde.length, 0) : tx('vgl.erste')),
     kachel(tx('k.kg'), w.koerpergewicht === null ? '–' : zahl(w.koerpergewicht, 1), ' kg',
-      w.koerpergewicht === null ? tx('k.kgLeer')
-        : v ? vergleich(w.koerpergewicht, v.koerpergewicht, 1, ' kg', vorName) : tx('vgl.erste')),
+      w.koerpergewicht === null ? '&nbsp;'
+        : v ? vergleich(w.koerpergewicht, v.koerpergewicht, 1) : tx('vgl.erste')),
   ].join('');
 }
 

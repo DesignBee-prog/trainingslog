@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="icon" href="icons/logo.svg" type="image/svg+xml">
   <link rel="icon" href="icons/icon-192.png" sizes="192x192">
-  <link rel="stylesheet" href="css/style.css?v=2">
+  <link rel="stylesheet" href="css/style.css?v=3">
 </head>
 <body>
   <main>
@@ -105,7 +105,10 @@ Beinbeuger 45kg (,)</pre>
         <div id="waerme-figur" class="waerme"></div>
         <p id="waerme-info" class="waerme-info" aria-live="polite"></p>
         <div id="waerme-skala" class="skala"></div>
-        <div id="waerme-liste" class="muskelliste"></div>
+        <details class="verlauf">
+          <summary data-i18n="mehr.muskeln">Alle Muskeln</summary>
+          <div id="waerme-liste" class="muskelliste"></div>
+        </details>
         <details id="satz-details" class="verlauf">
           <summary data-i18n="hs.verlauf">Verlauf der letzten 4 Wochen</summary>
           <div id="satz-legende" class="legende"></div>
@@ -122,18 +125,24 @@ Beinbeuger 45kg (,)</pre>
         <p class="leise" data-i18n="e1rm.text">Bester Satz pro Woche, nach Epley. Bis zu 3 Übungen.</p>
         <div id="e1rm-chips" class="chips"></div>
         <div class="diagramm" style="height: 230px"><canvas id="e1rm-diagramm" role="img" data-i18n-aria="e1rm.aria" aria-label="Geschätztes 1RM pro Woche. Werte in der Tabelle darunter."></canvas></div>
-        <div id="e1rm-tabelle"></div>
-        <div class="muskelbereich">
-          <div id="e1rm-figur"></div>
-          <div id="e1rm-muskeln" class="muskeltext"></div>
-        </div>
+        <details class="verlauf">
+          <summary data-i18n="mehr.e1rm">Werte und Muskeln</summary>
+          <div id="e1rm-tabelle"></div>
+          <div class="muskelbereich">
+            <div id="e1rm-figur"></div>
+            <div id="e1rm-muskeln" class="muskeltext"></div>
+          </div>
+        </details>
       </div>
 
       <div class="karte">
         <h2 data-i18n="amp.titel">Progression</h2>
         <p class="leise" data-i18n="amp.text">Letzte Einheit je Übung und Wochentag. ↑ steht auch in der nächsten Vorlage.</p>
         <div id="ampel-zusammenfassung" class="ampel-summe"></div>
-        <div id="ampel-liste"></div>
+        <details class="verlauf">
+          <summary data-i18n="mehr.uebungen">Übungen anzeigen</summary>
+          <div id="ampel-liste"></div>
+        </details>
       </div>
 
       <div class="karte viz" id="kg-karte" hidden>
@@ -167,6 +176,6 @@ Beinbeuger 45kg (,)</pre>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.js"></script>
-  <script type="module" src="js/app.js?v=2"></script>
+  <script type="module" src="js/app.js?v=3"></script>
 </body>
 </html>

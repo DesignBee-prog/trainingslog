@@ -109,3 +109,10 @@ test('Ampel rot: seit zwei Einheiten keine Steigerung (großer Muskel)', () => {
   const { tage } = parse(`## 2026-11-16\nSquat 70 10,9\n## 2026-11-23\nSquat 70 10,8\n## 2026-11-30\nSquat 70 10,9`, mapping);
   assert.deepEqual(ampel(tage, mapping).map((x) => x.status), ['rot']);
 });
+
+test('Ampel: Bauch und Shrugs erst ab 20 Wdh. grün', () => {
+  const { tage } = parse(`## 2026-11-23\nBauch Maschine 73 12,12\nShrugs 30 20,19\n## 2026-11-30\nBauch Maschine 73 14,13\nShrugs 30 20,20`, mapping);
+  const a = Object.fromEntries(ampel(tage, mapping).map((x) => [x.id, [x.status, x.grund]]));
+  assert.deepEqual(a.bauch, ['gelb', '+3 Wdh.']);
+  assert.deepEqual(a.shrugs, ['gruen', 'alle Sätze ≥ 20']);
+});

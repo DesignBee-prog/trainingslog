@@ -106,6 +106,7 @@ export function istKlein(id, mapping) {
   return haupt.length > 0 && haupt.every((m) => klein.has(m));
 }
 
+// Wiederholungsziel für grün; je Übung überschreibbar mit ziel_wdh in mapping.json
 const ZIEL_WDH = 12;
 const summe = (a) => a.reduce((x, y) => x + y, 0);
 const tagNrVon = (datum) => new Date(datum + 'T00:00:00Z').getUTCDay();
@@ -114,7 +115,7 @@ const tagNrVon = (datum) => new Date(datum + 'T00:00:00Z').getUTCDay();
  * Progressions-Ampel je Übung und Wochentag (Bench am Mittwoch und Samstag
  * sind getrennte Reihen mit eigenem Gewicht). Bewertet wird die letzte
  * Einheit der neuesten Woche gegen die Einheit davor am selben Wochentag.
- *   gruen  alle Sätze >= 12 -> Gewicht erhöhen
+ *   gruen  alle Sätze >= Ziel (12, Bauch/Shrugs 20) -> Gewicht erhöhen
  *   gelb   Fortschritt: neuer Bestwert bei diesem Gewicht oder höheres Gewicht
  *   rot    nur große Muskeln: weniger Wdh. als zuletzt, oder seit zwei
  *          Einheiten kein neuer Bestwert beim selben Gewicht
@@ -141,7 +142,8 @@ export function ampel(tage, mapping) {
     const id = key.split('|')[1];
     const klein = istKlein(id, mapping);
     let status, grund;
-    if (jetzt.wdh.every((w) => w >= ZIEL_WDH)) [status, grund] = ['gruen', tx('g.alle12')];
+    const ziel = mapping.uebungen[id]?.ziel_wdh ?? ZIEL_WDH;
+    if (jetzt.wdh.every((w) => w >= ziel)) [status, grund] = ['gruen', tx('g.alle12', { n: ziel })];
     else if (!vor) [status, grund] = ['grau', tx('g.erste')];
     else if (jetzt.gewicht > vor.gewicht) [status, grund] = ['gelb', tx('g.neuesGewicht')];
     else if (jetzt.gewicht < vor.gewicht) [status, grund] = ['grau', tx('g.reduziert')];

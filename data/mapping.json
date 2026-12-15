@@ -192,7 +192,8 @@
       ],
       "muskeln": {
         "bauch": 1.0
-      }
+      },
+      "ziel_wdh": 20
     },
     "pulldown": {
       "name": "Pulldown",
@@ -267,7 +268,8 @@
       ],
       "muskeln": {
         "trapez": 1.0
-      }
+      },
+      "ziel_wdh": 20
     },
     "seitheben": {
       "name": "Lateral raise cable",

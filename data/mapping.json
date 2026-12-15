@@ -285,6 +285,7 @@
       "muskeln": {
         "schulter_seitlich": 1.0
       },
+      "ziel_wdh": 15,
       "pro_seite": true
     },
     "cable_cross": {

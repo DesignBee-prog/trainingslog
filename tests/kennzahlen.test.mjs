@@ -110,9 +110,10 @@ test('Ampel rot: seit zwei Einheiten keine Steigerung (großer Muskel)', () => {
   assert.deepEqual(ampel(tage, mapping).map((x) => x.status), ['rot']);
 });
 
-test('Ampel: Bauch erst ab 20, Shrugs ab 15 Wdh. grün', () => {
-  const { tage } = parse(`## 2026-11-23\nBauch Maschine 73 12,12\nShrugs 30 14,13\n## 2026-11-30\nBauch Maschine 73 14,13\nShrugs 30 15,15`, mapping);
+test('Ampel: Bauch erst ab 20, Shrugs und Waden ab 15 Wdh. grün', () => {
+  const { tage } = parse(`## 2026-11-23\nBauch Maschine 73 12,12\nShrugs 30 14,13\n## 2026-11-30\nBauch Maschine 73 14,13\nShrugs 30 15,15\nCalfRaise 95 14,15`, mapping);
   const a = Object.fromEntries(ampel(tage, mapping).map((x) => [x.id, [x.status, x.grund]]));
   assert.deepEqual(a.bauch, ['gelb', '+3 Wdh.']);
   assert.deepEqual(a.shrugs, ['gruen', 'alle Sätze ≥ 15']);
+  assert.equal(a.wadenheben[0], 'grau'); // 14 < 15: nicht grün (erste Einheit)
 });

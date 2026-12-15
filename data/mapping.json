@@ -178,7 +178,8 @@
       ],
       "muskeln": {
         "waden": 1.0
-      }
+      },
+      "ziel_wdh": 15
     },
     "bauch": {
       "name": "Bauch Maschine",

@@ -115,7 +115,7 @@ const tagNrVon = (datum) => new Date(datum + 'T00:00:00Z').getUTCDay();
  * Progressions-Ampel je Übung und Wochentag (Bench am Mittwoch und Samstag
  * sind getrennte Reihen mit eigenem Gewicht). Bewertet wird die letzte
  * Einheit der neuesten Woche gegen die Einheit davor am selben Wochentag.
- *   gruen  alle Sätze >= Ziel (12, Shrugs 15, Bauch 20) -> Gewicht erhöhen
+ *   gruen  alle Sätze >= Ziel (12, Waden/Shrugs 15, Bauch 20) -> Gewicht erhöhen
  *   gelb   Fortschritt: neuer Bestwert bei diesem Gewicht oder höheres Gewicht
  *   rot    nur große Muskeln: weniger Wdh. als zuletzt, oder seit zwei
  *          Einheiten kein neuer Bestwert beim selben Gewicht
